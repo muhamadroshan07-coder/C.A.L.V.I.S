@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d17">
+  <meta name="description" content="C.A.L.V.I.S. camera-based face authentication portal">
+  <title>C.A.L.V.I.S. — Face Authentication</title>
+  <link rel="stylesheet" href="/face-auth-static/styles.css">
+  <script src="/face-auth-static/config.js"></script>
+  <script src="/face-auth-static/app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="C.A.L.V.I.S. home"><span class="brand-mark">C</span><span>C.A.L.V.I.S.</span></a>
+      <span class="secure-label"><span class="pulse"></span> FACE ACCESS</span>
+    </header>
+
+    <section class="hero">
+      <p class="eyebrow">SECURE IDENTITY CHECK</p>
+      <h1>Welcome back<span class="accent">.</span></h1>
+      <p class="subtitle">Use your camera to enroll your face or sign in to your C.A.L.V.I.S. account.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="auth-title">
+      <div class="tabs" role="tablist" aria-label="Authentication mode">
+        <button class="tab active" id="login-tab" type="button" role="tab" aria-selected="true">Sign in</button>
+        <button class="tab" id="enroll-tab" type="button" role="tab" aria-selected="false">Enroll face</button>
+      </div>
+
+      <label class="field-label" for="username">USERNAME</label>
+      <input id="username" class="text-input" autocomplete="username" maxlength="32" placeholder="e.g. calvis-user">
+
+      <div id="enrollment-fields" hidden>
+        <label class="field-label" for="enrollment-code">ENROLLMENT CODE</label>
+        <input id="enrollment-code" class="text-input" type="password" autocomplete="off" placeholder="Provided by the site administrator">
+        <label class="consent-row">
+          <input id="consent" type="checkbox">
+          <span>I consent to face-template creation for authentication. I understand that a mathematical face template is stored encrypted by the authentication server, and I can delete the stored face template after signing in.</span>
+        </label>
+      </div>
+
+      <div class="camera-card">
+        <div class="camera-head">
+          <div><span class="field-label">CAMERA CHECK</span><p id="camera-status" class="camera-status">Camera is off</p></div>
+          <span id="camera-indicator" class="camera-indicator">● OFF</span>
+        </div>
+        <div class="video-wrap">
+          <video id="camera" autoplay playsinline muted></video>
+          <div id="camera-placeholder" class="camera-placeholder">
+            <div class="camera-glyph">◎</div>
+            <p>Your camera preview will appear here</p>
+            <small>Allow camera access when your browser asks.</small>
+          </div>
+          <div class="scan-line"></div>
+        </div>
+        <div class="challenge-row">
+          <div>
+            <p class="field-label">LIVE CHALLENGE</p>
+            <p id="challenge-instruction" class="challenge-instruction">Start the camera to receive a random movement sequence.</p>
+          </div>
+          <span id="step-count" class="step-count">0 / 3</span>
+        </div>
+        <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+        <div class="camera-actions">
+          <button id="start-camera" class="button secondary" type="button">Start camera</button>
+          <button id="capture-frame" class="button primary" type="button" disabled>Capture step</button>
+        </div>
+        <p class="microcopy">Keep your full face visible. Follow the direction shown and capture one frame for each step.</p>
+      </div>
+
+      <button id="submit-auth" class="button submit" type="button" disabled>Sign in with face</button>
+      <button id="delete-face" class="text-button" type="button" hidden>Delete my enrolled face template</button>
+      <p id="message" class="message" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="success-panel" class="success-panel" hidden>
+      <div class="success-icon">✓</div>
+      <h2 id="success-title">Face verified</h2>
+      <p id="success-message">Your face authentication check is complete.</p>
+      <p class="token-note">Your face session is stored in a Secure, HttpOnly cookie. It is not readable by page scripts.</p>
+      <button id="open-calvis" class="button primary" type="button">Open C.A.L.V.I.S.</button>
+      <button id="verify-session" class="button secondary" type="button">Verify session</button>
+      <button id="sign-out" class="text-button" type="button">Sign out</button>
+    </section>
+
+    <footer class="footer">
+      <p>Camera images are processed by the face-authentication server and are not written to disk by this sample service. An encrypted mathematical face template is retained for matching until deleted.</p>
+      <p class="warning">Security note: randomized head-turn prompts are a basic liveness check, not certified anti-spoofing. Do not use this sample as the only protection for sensitive accounts.</p>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "name": "C.A.L.V.I.S. (GitHub Codespaces)",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/node:2": {
+      "version": "22"
+    }
+  },
+  "forwardPorts": [5173],
+  "portsAttributes": {
+    "5173": {
+      "label": "C.A.L.V.I.S. web interface",
+      "onAutoForward": "openBrowser",
+      "visibility": "private"
+    }
+  },
+  "postCreateCommand": "bash scripts/setup_codespaces.sh",
+  "remoteEnv": {
+    "CALVIS_MODEL": "auto"
+  },
+  "secrets": {
+    "CALVIS_API_BASE_URL": {
+      "description": "Externally reachable OpenAI-compatible API base URL ending in /v1. Do not use localhost or 127.0.0.1.",
+      "documentationUrl": "https://docs.github.com/en/codespaces/managing-your-codespaces/managing-your-account-specific-secrets-for-github-codespaces"
+    },
+    "CALVIS_API_KEY": {
+      "description": "API key for the model provider used by C.A.L.V.I.S."
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance"
+      ]
+    }
+  }
+}

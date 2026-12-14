@@ -1,0 +1,24 @@
+.env
+.venv/
+node_modules/
+.webui_secret_key
+*.log
+__pycache__/
+.DS_Store
+.env.*
+!.env.example
+**/node_modules/
+**/.venv/
+**/__pycache__/
+*.pyc
+*.backup
+*.monterey-backup
+.svelte-kit/
+dist/
+build/
+
+# C.A.L.V.I.S. camera face-auth data and downloaded model weights
+face-auth-service/.env
+face-auth-service/data/
+face-auth-service/models/*.onnx
+face-auth-service/models/*.part
