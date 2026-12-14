@@ -1,0 +1,4 @@
+project_id = "uvggaaxpqispqfcwukmr"
+
+[functions.calvis-ai]
+verify_jwt = false

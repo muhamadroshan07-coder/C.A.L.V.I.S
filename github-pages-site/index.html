@@ -1,27 +1,59 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#080d17">
-  <title>C.A.L.V.I.S.</title>
-  <style>
-    :root{color-scheme:dark;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#080d17;color:#edf2ff}
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0,#182943 0,transparent 58%),#080d17}
-    main{width:min(660px,100%);padding:44px 36px;border:1px solid #26344c;border-radius:24px;background:#0d1523;box-shadow:0 30px 100px #0008;text-align:center}
-    .mark{width:64px;height:64px;margin:0 auto 24px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(135deg,#1b3557,#101a2b);border:1px solid #4b658c;font-size:32px;font-weight:800;color:#dceaff}
-    h1{font-size:clamp(32px,7vw,48px);letter-spacing:.08em;margin:0}.sub{color:#9eacc3;line-height:1.7;margin:16px auto 30px;max-width:500px}
-    a{display:inline-flex;align-items:center;justify-content:center;padding:14px 24px;border-radius:12px;background:#e7efff;color:#0b1526;text-decoration:none;font-weight:800}
-    small{display:block;color:#73829b;margin-top:24px;line-height:1.6}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d17">
+<meta name="description" content="C.A.L.V.I.S. — a no-login personal AI workspace.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://uvggaaxpqispqfcwukmr.supabase.co; img-src 'self' data:; base-uri 'self'; form-action 'self'">
+<title>C.A.L.V.I.S. — Personal AI</title>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css">
+<script src="./app.js" defer></script>
 </head>
 <body>
-  <main>
-    <div class="mark">C</div>
-    <h1>C.A.L.V.I.S.</h1>
-    <p class="sub">Your personal AI assistant. The secure application runs behind a camera-based face-authentication gateway.</p>
-    <a href="https://calvis-gateway.onrender.com/">Open C.A.L.V.I.S.</a>
-    <small>This GitHub Pages site is the public landing page. The protected application and Python services run on the cloud backend.</small>
-  </main>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><span class="brand-icon">C</span><span><b>C.A.L.V.I.S.</b><small>PERSONAL AI WORKSPACE</small></span><button class="close-menu" id="closeMenu" aria-label="Close menu">×</button></div>
+  <button class="new-chat" id="newChat"><span>＋</span> New conversation <kbd>⌘ K</kbd></button>
+  <div class="section-label">WORKSPACE</div>
+  <div class="nav-active"><span>✳</span> Assistant <i></i></div>
+  <div class="history-head"><span>RECENT</span><button id="clearHistory">Clear</button></div>
+  <div class="history" id="history"></div>
+  <div class="sidebar-bottom"><div class="guest-card"><span class="guest-mark">⌁</span><div><b>Guest workspace</b><small>Saved on this device</small></div><i></i></div><div class="sidebar-foot">NO ACCOUNT REQUIRED <span>FREE</span></div></div>
+</aside>
+<main class="main">
+  <header class="topbar"><div class="top-left"><button class="menu" id="openMenu" aria-label="Open menu">☰</button><span>Workspace</span><em>/</em><b id="pageTitle">Assistant</b></div><div class="top-right"><span class="status" id="status"><i></i><span>Checking free AI…</span></span><button class="export" id="export" title="Export conversation">↓</button></div></header>
+  <section class="content">
+    <div class="welcome" id="welcome">
+      <div class="orb"><span>C</span><i></i><b></b></div>
+      <div class="eyebrow">YOUR ADAPTIVE AI WORKSPACE</div>
+      <h1>Think clearly.<br><span>Build brilliantly.</span></h1>
+      <p>A calm space to ask questions, explore ideas, learn, and create.<br>What shall we work on today?</p>
+      <div class="cards">
+        <button data-prompt="Explain a difficult topic clearly, with a simple example."><i class="cyan">✧</i><b>Learn something</b><small>Clear explanations, one step at a time</small><em>↗</em></button>
+        <button data-prompt="Help me plan and structure a project."><i class="purple">◈</i><b>Plan a project</b><small>Turn an idea into an actionable plan</small><em>↗</em></button>
+        <button data-prompt="Help me review this code and suggest improvements."><i class="blue">{ }</i><b>Build with code</b><small>Understand, debug, and create</small><em>↗</em></button>
+        <button data-prompt="Help me research this subject. Separate facts from uncertainty."><i class="amber">⌕</i><b>Explore a subject</b><small>Reason carefully and compare ideas</small><em>↗</em></button>
+      </div>
+      <div class="welcome-note">◇ No sign-in · Free AI route · History stays in this browser</div>
+    </div>
+    <div class="chat" id="chat" hidden><div class="messages" id="messages"></div><div class="typing" id="typing" hidden><span class="avatar">C</span><div><i></i><i></i><i></i><small>C.A.L.V.I.S. is thinking</small></div></div></div>
+  </section>
+  <footer class="composer-wrap">
+    <div class="file-chip" id="fileChip" hidden></div>
+    <div class="composer">
+      <button id="attach" class="attach" aria-label="Attach a text file" title="Attach text, code, CSV or JSON">＋</button>
+      <input type="file" id="file" hidden accept=".txt,.md,.csv,.json,.js,.ts,.py,.html,.css,.sql,.log">
+      <textarea id="input" rows="1" placeholder="Message C.A.L.V.I.S.…"></textarea>
+      <select id="mode" aria-label="Assistant mode"><option value="assistant">Assistant</option><option value="study">Study</option><option value="coding">Coding</option><option value="research">Research</option></select>
+      <button id="send" class="send" aria-label="Send message">↑</button>
+    </div>
+    <div class="composer-foot"><span>Enter to send · Shift + Enter for a new line</span><span><i></i> Free model route · limits apply</span></div>
+    <div class="privacy">Do not share passwords, private keys or sensitive information. Attached text is sent to the AI provider.</div>
+  </footer>
+</main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
