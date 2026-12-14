@@ -46,6 +46,8 @@ services:
         value: "False"
       - key: WEBUI_NAME
         value: C.A.L.V.I.S.
+      - key: WEBUI_URL
+        value: https://calvis-gateway.onrender.com
       - key: WEBUI_SECRET_KEY
         generateValue: true
       - key: OPENJARVIS_ADDR
@@ -90,6 +92,8 @@ services:
         value: "true"
       - key: FACE_SESSION_COOKIE_NAME
         value: calvis_face_session
+      - key: FACE_ALLOWED_ORIGINS
+        value: https://calvis-gateway.onrender.com
       - key: FACE_MAX_ENROLLED_USERS
         value: "1"
       - key: FACE_MATCH_THRESHOLD
