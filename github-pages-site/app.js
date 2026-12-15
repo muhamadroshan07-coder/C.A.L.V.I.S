@@ -848,7 +848,7 @@
     if(!SpeechRecognition){$("voice").disabled=true;$("voice").title="Voice input is not supported in this browser";setHudConnection("voice","UNAVAILABLE","offline");return;}
     setHudConnection("voice","READY","online");
     recognition=new SpeechRecognition();recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=1;
-    recognition.onstart=()=>{listening=true;setOrbState(wakeEnabled?"wake":"listening");$("voice").classList.add("listening");$("voice").textContent=wakeEnabled?"● Wake listening":"● Listening";};
+    recognition.onstart=()=>{listening=true;setOrbState(wakeEnabled?"wake":"listening");const liveTranscript=$("liveTranscript");if(liveTranscript){liveTranscript.textContent="Speak naturally…";liveTranscript.hidden=false;} $("voice").classList.add("listening");$("voice").textContent=wakeEnabled?"● Wake listening":"● Listening";};
     recognition.onresult=(event)=>{
       let finalText="";let interim="";
       for(let i=event.resultIndex;i<event.results.length;i++){const part=event.results[i][0].transcript;if(event.results[i].isFinal)finalText+=part;else interim+=part;}
@@ -856,6 +856,8 @@
         if(wakeEnabled){handleWakeTranscript(finalText.trim());}
         else {const current=$("input").value.trim();$("input").value=(current?current+" ":"")+finalText.trim();$("input").dispatchEvent(new Event("input"));$("input").focus();}
       }
+      const liveTranscript=$("liveTranscript");
+      if(liveTranscript){const spoken=interim||finalText;if(spoken){liveTranscript.textContent=spoken;liveTranscript.hidden=false;}}
       $("voice").title=interim?"Hearing: "+interim:(wakeEnabled?"Waiting for Hey Thursday":"Push to talk");
     };
     recognition.onerror=(event)=>{
@@ -863,7 +865,8 @@
       else if(event.error!=="no-speech"&&event.error!=="aborted")toast("Voice input: "+event.error);
     };
     recognition.onend=()=>{
-      listening=false;$("voice").classList.remove("listening");$("voice").textContent="🎙 Voice";$("voice").title="Push to talk";
+      listening=false;const liveTranscript=$("liveTranscript");if(liveTranscript){liveTranscript.hidden=true;liveTranscript.textContent="";}
+      $("voice").classList.remove("listening");$("voice").textContent="🎙 Voice";$("voice").title="Push to talk";
       setOrbState(wakeEnabled ? (wakeProcessing ? "speaking" : "wake") : (busy ? "thinking" : "idle"));
       if(wakeEnabled)scheduleWakeRestart();
     };
