@@ -6,9 +6,10 @@ const ALLOWED_ORIGINS = new Set([
   "http://127.0.0.1:5173",
 ]);
 const MODEL = "openrouter/free";
-const MAX_BODY = 26000;
+const MAX_BODY = 1000000;
 const MAX_MESSAGES = 10;
 const MAX_MESSAGE = 5000;
+const MAX_IMAGE_DATA_URL = 850000;
 const PER_MINUTE = 5;
 const PER_DAY_PER_IP = 15;
 
@@ -86,7 +87,7 @@ function systemPrompt(mode: string): string {
     "Answer the user's actual request directly. Be concise by default and expand when useful.",
     "Use accessible English unless another language is requested. Keep a respectful, encouraging tone.",
     "Never claim to have browsed the web, opened files, executed code or performed an action unless that actually happened.",
-    "For time-sensitive facts, state uncertainty rather than inventing current information.",
+    "For time-sensitive facts, use the available current date/time tool when relevant; never invent the current date or time.",
     "Keep responses age-appropriate. Do not facilitate dangerous activity, abuse or wrongdoing.",
     MODE_PROMPTS[mode] || MODE_PROMPTS.assistant,
   ].join("\n\n");
@@ -156,18 +157,51 @@ Deno.serve(async (req: Request) => {
 
   const selectedMode = typeof body.mode === "string" ? body.mode : "assistant";
   const mode = Object.hasOwn(MODE_PROMPTS, selectedMode) ? selectedMode : "assistant";
-  const messages: { role: "user" | "assistant"; content: string }[] = [];
+  const messages: { role: "user" | "assistant"; content: string | Array<Record<string, unknown>> }[] = [];
   let total = 0;
+  let imageCount = 0;
 
   for (const item of body.messages.slice(-MAX_MESSAGES)) {
     if (!item || typeof item !== "object") continue;
     const message = item as Record<string, unknown>;
     if (message.role !== "user" && message.role !== "assistant") continue;
-    if (typeof message.content !== "string") continue;
-    const content = message.content.trim();
-    if (!content || content.length > MAX_MESSAGE) continue;
-    total += content.length;
-    messages.push({ role: message.role, content });
+
+    if (typeof message.content === "string") {
+      const content = message.content.trim();
+      if (!content || content.length > MAX_MESSAGE) continue;
+      total += content.length;
+      messages.push({ role: message.role, content });
+      continue;
+    }
+
+    if (!Array.isArray(message.content)) continue;
+    const parts: Array<Record<string, unknown>> = [];
+    let messageText = "";
+    let imagePart: Record<string, unknown> | null = null;
+    for (const rawPart of message.content) {
+      if (!rawPart || typeof rawPart !== "object") continue;
+      const part = rawPart as Record<string, unknown>;
+      if (part.type === "text" && typeof part.text === "string") {
+        const text = part.text.trim();
+        if (text) messageText += (messageText ? "\n" : "") + text;
+      } else if (part.type === "image_url" && part.image_url && typeof part.image_url === "object") {
+        const imageUrl = (part.image_url as Record<string, unknown>).url;
+        if (
+          typeof imageUrl === "string" &&
+          imageUrl.length <= MAX_IMAGE_DATA_URL &&
+          /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(imageUrl) &&
+          imageCount < 1
+        ) {
+          imagePart = { type: "image_url", image_url: { url: imageUrl } };
+          imageCount += 1;
+        }
+      }
+    }
+    if (messageText.length > MAX_MESSAGE) continue;
+    total += messageText.length;
+    if (imagePart) parts.push({ type: "text", text: messageText || "Please describe the attached image." }, imagePart);
+    else if (messageText) parts.push({ type: "text", text: messageText });
+    if (parts.length) messages.push({ role: message.role, content: parts });
   }
 
   if (!messages.length || messages[messages.length - 1].role !== "user") {
@@ -193,7 +227,10 @@ Deno.serve(async (req: Request) => {
           ...messages,
         ],
         temperature: 0.65,
-        max_tokens: 1100,
+        max_tokens: 1400,
+        tools: [
+          { type: "openrouter:datetime", parameters: { timezone: "Asia/Kolkata" } },
+        ],
       }),
       signal: AbortSignal.timeout(35000),
     });
