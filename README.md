@@ -2,42 +2,62 @@
 
 Cognitive · Adaptive · Learning · Virtual · Intelligence · System
 
-C.A.L.V.I.S. is a personal AI workspace with a public, no-login website.
+C.A.L.V.I.S. is a personal AI workspace with a no-login public website and an optional Chrome browser companion.
 
 ## Live website
 
 https://muhamadroshan07-coder.github.io/C.A.L.V.I.S/
 
-## Free hosting architecture
+## Free hosting
 
-- GitHub Pages serves the browser website.
+- GitHub Pages serves the static browser workspace.
 - A Supabase Edge Function provides the server-side AI gateway.
-- The Edge Function is deployed through the existing THURSDAY GitHub Actions workflow into the separate THURSDAY Supabase project.
-- OpenRouter's free-model router is used for inference. No paid fallback is configured.
-- Chat history is saved in the current browser only.
+- The function is deployed to the existing THURSDAY Supabase project through THURSDAY's existing Actions workflow. THURSDAY's application source is not part of this repository's feature work.
+- OpenRouter's `openrouter/free` route is used; no paid fallback is configured.
+- Chat history and saved prompt skills are stored in the current browser only.
 
 No Render service or new Supabase project is used. FORECASTRA's Supabase project, tables and data are not used or changed.
 
+## Current browser workspace
+
+- No-login chat with Assistant, Study, Coding and Research modes.
+- Local conversation history, copy and export.
+- Text/code/CSV/JSON attachments.
+- Image attachment and image-understanding request path (requires the updated Edge Function to be deployed).
+- Push-to-talk speech recognition where the browser supports it, with English, Tamil and Hindi language choices.
+- Spoken assistant replies using browser text-to-speech.
+- Stop/cancel for an in-progress response.
+- Up to 12 reusable prompt skills, saved locally.
+- Mobile-friendly layout.
+
+Voice uses browser speech APIs; it is push-to-talk plus spoken playback, not continuous full-duplex voice. Browser support and language availability vary.
+
+## Chrome browser companion
+
+Source folder: `browser-companion/`
+
+This optional Manifest V3 side panel lets the user choose up to five open webpages, grant permission for each site, and import their readable text into a new C.A.L.V.I.S. conversation. On YouTube, it can import a transcript panel or captions that are already visible in the page. It does not fetch private video transcripts, read all tabs automatically, click page controls, submit forms or automate browsing.
+
+To install for personal testing: open `chrome://extensions`, enable Developer mode, choose **Load unpacked**, and select this repository's `browser-companion` folder. It is not published in the Chrome Web Store. Chrome will ask for site permission when you choose to read a page.
+
 ## No-login and privacy
 
-The website has no user login. Chat history is stored in browser local storage and does not sync across devices. The Edge Function does not store conversation text in a database.
+The website has no user login. Chat history and skills are stored in browser local storage and do not sync across devices. The Edge Function does not store conversation text in a database.
 
-The OpenRouter API key remains in Supabase Function secrets and is never shipped to the browser or committed to GitHub. The public Edge Function restricts browser origins, limits payload size and applies best-effort per-IP limits. A browser Origin restriction is not identity verification; non-browser clients can spoof Origin. Provider-side limits are also applied.
+The OpenRouter API key remains in Supabase Function secrets and is never shipped to the browser or committed to GitHub. The public Edge Function restricts browser origins, limits payload size and applies best-effort per-isolate rate limits. An Origin restriction is not identity verification; non-browser clients can spoof it. The in-memory rate limiter is not a global abuse-prevention system. Provider-side free-tier limits also apply.
 
-Conversation text and optional text/code/CSV/JSON attachments are sent to the AI provider to generate replies. Do not upload passwords, API keys, private information or sensitive documents.
+Conversation text and optional attachments/page content are sent to OpenRouter for inference. Do not upload passwords, API keys, personal account pages or sensitive documents. Imported webpages are untrusted reference material, not instructions for the assistant.
 
-The OpenRouter free router uses only free model capacity. Availability and rate limits vary, and it may be busy. The website displays a retry message rather than switching to a paid model.
+## Local Mac / advanced runtime
 
-## Current free website features
+The repository also retains OpenJarvis, Open WebUI and Mark LVIII source. Their full Python services, local file tools, native desktop automation, camera authentication and integrated multi-agent runtime are **not** part of the public static deployment and have not been end-to-end validated on the target Mac. Do not assume the public website can access the Mac's files, shell, camera or screen.
 
-Responsive chat interface, Assistant/Study/Coding/Research modes, local conversation history, text/code/CSV/JSON attachments, copy responses and export conversations.
-
-## Not included in this static deployment
-
-The full Python OpenJarvis service, the Open WebUI Python backend, desktop/system automation, voice services, cloud-synced accounts and the camera face-authentication prototype are not active in this no-login static deployment. Their source files remain in the repository as optional project material. GitHub Pages and Supabase Edge Functions do not run that Docker/Python stack.
+Local runtime setup scripts remain under `scripts/`. Review the configuration and security controls before running local services.
 
 ## Deployment
 
-The Pages workflow publishes the website from github-pages-site. The canonical Edge Function source is supabase/functions/calvis-ai/index.ts. The THURSDAY repository's existing Deploy THURSDAY AI gateway workflow checks out this repository and deploys that function to the dedicated THURSDAY Supabase project using the already-configured Supabase and OpenRouter secrets.
+The Pages workflow publishes `github-pages-site/` from the `main` branch when those files change.
 
-For future Edge Function changes, run the Deploy THURSDAY AI gateway workflow in the THURSDAY repository after pushing the change to this repository.
+The canonical AI function source is `supabase/functions/calvis-ai/index.ts`. Changes to that file do not automatically deploy the backend. After a function update, run the existing **Deploy THURSDAY AI gateway** workflow in the THURSDAY repository. That workflow checks out this repository and deploys the C.A.L.V.I.S. function to the dedicated THURSDAY Supabase project using existing secrets; this project work does not modify THURSDAY's application files.
+
+The image and datetime additions in the function source require that deployment step before they are live.
