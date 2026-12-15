@@ -25,7 +25,7 @@ It is a focused product/technical review, not a claim that every YouTube video o
 | Talk to the assistant | Push-to-talk browser speech recognition where supported, with English, Tamil and Hindi language selections |
 | Hear assistant replies | Browser speech synthesis on each assistant response |
 | Interrupt an answer | The active fetch can be aborted from the stop control or Escape |
-| Image understanding | Bounded PNG/JPEG/WebP input and multimodal request validation in the Edge Function source |
+| Image understanding | Multimodal Edge Function validation and request path are committed as staged source |
 | Current time awareness | OpenRouter datetime server tool configured for Asia/Kolkata in the Edge Function source |
 | File and code context | Existing text/code/data attachment flow retained |
 
