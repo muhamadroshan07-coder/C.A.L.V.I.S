@@ -1,6 +1,6 @@
 # C.A.L.V.I.S. Local Agent Runtime
 
-This optional local service adds a bounded multi-agent pipeline, independent read-only code review, and a local SQLite FTS5 knowledge index. It is deliberately separate from the public no-login Edge Function.
+This optional local service adds a bounded multi-agent pipeline, independent read-only code review, and a local SQLite FTS5 knowledge index. It is deliberately separate from the public no-login Edge Function. The Agent Lab panel in the browser workspace calls this service over loopback when it is running.
 
 ## Start
 
@@ -10,7 +10,7 @@ This optional local service adds a bounded multi-agent pipeline, independent rea
    - CALVIS_MODEL_RESEARCHER
    - CALVIS_MODEL_CODER
    - CALVIS_MODEL_REVIEWER
-3. Run scripts/start_agent_runtime_mac.sh.
+3. Run `bash scripts/start_agent_runtime_mac.sh` from the repository root.
 4. The service listens only on 127.0.0.1:8765. Check GET /health.
 
 Every specialist defaults to openrouter/free if its own environment variable is unset. If a configured model is unavailable because of a supported transient/model error, the service falls back to openrouter/free. Free models and their tool/capability availability can change. Requests to the Decisions API for Jev are separate from this runtime and may be billed independently.
@@ -48,7 +48,7 @@ Index a document by sending its name and full text to /v1/knowledge/index. The i
 
 ## Limits and privacy
 
-- This service binds to 127.0.0.1 only and allows browser CORS only from the C.A.L.V.I.S. GitHub Pages origin and the two local development origins.
+- This service binds to 127.0.0.1 only and allows browser CORS only from the C.A.L.V.I.S. GitHub Pages origin and the two local development origins. The browser may ask you to allow local network access.
 - It accepts only text explicitly submitted in each request. It does not crawl folders, read Mac files, execute shell commands, change files, control the desktop, browse websites, or access Google/Apple accounts.
 - The local index and its source text remain on this Mac. Prompts submitted to agent/review endpoints are sent to OpenRouter for model inference.
 - Diary/calendar/mood records in the public app are separate browser-local data. They are not included in agent prompts unless the user explicitly inserts them into a chat or request.
