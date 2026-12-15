@@ -29,6 +29,7 @@ async function refreshTabs() {
   tabs.filter((tab) => Number.isInteger(tab.id) && allowedPage(tab.url)).forEach((tab) => {
     const option = document.createElement("option");
     option.value = String(tab.id);
+    option.dataset.origin = new URL(tab.url).origin;
     option.textContent = (tab.title || tab.url || "Untitled tab").slice(0, 110);
     picker.append(option);
   });
@@ -62,11 +63,16 @@ async function readSelectedTab() {
   $("readPage").disabled = true;
   $("pageState").textContent = "Checking permission…";
   try {
-    const tab = await chrome.tabs.get(tabId);
-    if (!tab || !allowedPage(tab.url)) throw new Error("This page does not allow extension reading.");
-    const origin = new URL(tab.url).origin;
+    const selectedOption = $("tabPicker").selectedOptions[0];
+    const origin = selectedOption && selectedOption.dataset.origin;
+    if (!origin) throw new Error("Choose a supported webpage first.");
+    // Request the host permission directly from this button gesture, one site at a time.
     const granted = await chrome.permissions.request({ origins: [origin + "/*"] });
     if (!granted) throw new Error("Site access was not granted. No page content was read.");
+    const tab = await chrome.tabs.get(tabId);
+    if (!tab || !allowedPage(tab.url) || new URL(tab.url).origin !== origin) {
+      throw new Error("The selected tab changed. Refresh the tab list and try again.");
+    }
 
     const results = await chrome.scripting.executeScript({
       target: { tabId },
