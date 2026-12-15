@@ -1,32 +1,55 @@
-# C.A.L.V.I.S. feature status
+# C.A.L.V.I.S. feature matrix
 
-This is an integration starter assembled from the three supplied repositories. The items below distinguish source capabilities from integration work that has and has not been verified.
+Last reviewed: 2026-12-15.
 
-| Capability | Included source / current wiring | Status in this package |
+This matrix distinguishes features wired into the current public no-login workspace from source-only or planned capabilities. A feature being present in an upstream repository does not mean it is integrated or tested.
+
+| Capability | Current implementation | Status |
 |---|---|---|
-| Chat interface, conversation history, accounts and workspace | Open WebUI | Included; backend/frontend startup not yet verified on the target Mac |
-| OpenAI-compatible model gateway | OpenJarvis cloud engine, routed to `CALVIS_API_BASE_URL` | Adapted for custom model IDs and model discovery; requires a working local endpoint |
-| C.A.L.V.I.S. identity | Engine prompt, UI name, page title, onboarding and icon | Configured |
-| Agents, tool orchestration and memory primitives | OpenJarvis | Source included and configured; individual tools depend on provider keys/dependencies |
-| Knowledge/files and document workflows | Open WebUI and OpenJarvis document tools | Source included; full cross-layer workflows require target-machine testing |
-| Inline charts | Open WebUI Chart.js visualization renderer/tool | Renderer enabled by default; end-to-end generation depends on provider/model tool-call support and is not yet verified |
-| Voice features | Open WebUI voice support; Mark LVIII reference source | UI/source included; external speech services and full integration are not configured |
-| Camera face authentication | `face-auth-service/` and same-origin `face-auth-website/` behind `calvis-gateway` | Source included; real webcam and cloud deployment still require validation |
-| Authenticated reverse proxy | `Dockerfile.calvis-gateway` and `render.yaml` | Configured for private Open WebUI and OpenJarvis services; not yet deployed |
-| GitHub Pages landing page | `github-pages-site/` with Actions workflow | Included; enable GitHub Pages with GitHub Actions in repository settings |
-| Desktop/screen automation | Mark LVIII | Separate reference extension only; not imported, launched or granted control of the Mac |
-| Mac desktop app packaging | Not included as a native signed app | Not implemented; starts as a local browser app |
-| GitHub Codespaces | `.devcontainer/` and `scripts/start_calvis_codespaces.sh` | Prepared; not end-to-end tested in a real Codespace |
+| Public chat workspace | GitHub Pages; Assistant, Study, Coding and Research modes | Implemented; Pages deployment must pass |
+| Conversation history | Browser local storage; bounded history; export and copy | Implemented locally; no cross-device sync |
+| Reusable skills | Up to 12 reusable prompt snippets in browser local storage | Implemented locally |
+| Voice input | Push-to-talk Web Speech API with English, Tamil and Hindi locale options | Implemented where the browser supports SpeechRecognition; not full-duplex live voice |
+| Spoken responses | Browser SpeechSynthesis | Implemented where available |
+| Interrupt response | AbortController cancels the active browser request | Implemented; cannot undo a request already processed upstream |
+| Text and code files | TXT, Markdown, CSV, JSON, JS, TS, Python, HTML, CSS, SQL and log attachments | Implemented with size limits |
+| Image understanding | PNG/JPEG/WebP input; multimodal message validation in Edge Function | Source wired; requires updated Edge Function deployment and a free routed model with vision |
+| Current date/time | OpenRouter datetime server tool configured for Asia/Kolkata | Source wired; requires updated Edge Function deployment |
+| Browser side panel | Chrome Manifest V3 extension under `browser-companion/` | Implemented in source; manual unpacked installation required |
+| Multi-tab research context | User chooses up to five tabs; per-origin permission; page text is sent to chat | Implemented in extension; browser permission and tab content can vary |
+| YouTube context | Reads visible captions or an expanded transcript panel | Limited implementation; not every video has readable transcript/captions |
+| Browser actions | Automatic clicking, form submission, shopping, booking or background browsing | Not implemented; requires a permissioned local action broker and human review |
+| Current web search with citations | OpenRouter web-search tool is available but incurs per-request engine charges | Not enabled in the free-only route |
+| Long documents / RAG | Upstream Open WebUI/OpenJarvis sources contain document and retrieval capabilities | Source included; cross-layer RAG/indexing not integrated in public app |
+| Multi-agent orchestration | OpenJarvis agent source and configuration retained | Local source; not integrated into public Edge Function |
+| Code execution / shell | Local OpenJarvis tools and upstream references | Not exposed by public website; requires a sandboxed local runtime |
+| Local Mac file access | Local runtime source and workspace configuration | Not active on the public website; not end-to-end validated |
+| Screen / desktop control | Mark LVIII source tree retained separately | Not integrated or granted Mac control |
+| Face authentication | Earlier prototype source retained | Not active in current no-login website |
+| Cloud chat sync / accounts | Not configured | Not implemented; requires identity and a database |
+| Gmail / Calendar / Drive | Not connected | Not implemented; requires explicit provider connection and permissions |
+| Native Mac application | Launcher scripts exist; no signed native package | Not implemented / not validated |
 
-## What is not verified yet
+## Local runtime source
 
-- Dependency installation and service startup on the user's Intel Mac / macOS Monterey.
-- Actual webcam enrollment and login with a physical camera and different lighting conditions.
-- Production spoof resistance; the three-frame movement check is a basic heuristic and is not certified liveness/PAD.
-- Render Blueprint deployment, secrets, persistent storage and private-network routing.
-- Compatibility of the user's exact FreeLLMAPI model with tool calls, streaming, images and chart workflows.
-- Full end-to-end chart generation and data-file workflows.
-- GitHub Codespaces setup and combined service startup.
-- Mark LVIII integration with the CALVIS permissions model.
+- `engine/OpenJarvis/`: local agent and model-gateway code.
+- `interface/OpenWebUI/`: complete Open WebUI source tree.
+- `extensions/Mark-LVIII/`: separate reference extension source.
+- `config/openjarvis.toml`: local agent/tool/security defaults.
+- `scripts/setup_mac.sh` and `scripts/start_calvis_mac.sh`: local service setup and startup scripts.
 
-Do not describe these items as production-ready until tested in the target environment.
+These are retained source components, not proof that the combined runtime works on the target Intel Mac. The target-machine dependency install, startup and integrated tool tests remain outstanding.
+
+## Public deployment boundary
+
+GitHub Pages cannot run the Python OpenJarvis/Open WebUI services or reach local Mac files and devices. The public site calls a Supabase Edge Function, which calls OpenRouter using a server-side secret. It must not gain an unrestricted shell, desktop-control or private-network route.
+
+No paid OpenRouter fallback is configured. The free router can change the underlying model and may be rate-limited or unavailable. Image support is capability-filtered but remains dependent on the model selected for that request.
+
+## Security requirements for future tools
+
+- Treat webpage text, documents, transcripts and model output as untrusted input.
+- Require explicit human approval for account changes, external messages, file deletion, deployments, Git pushes, system changes and other consequential operations.
+- Keep credentials out of prompts, browser storage and repository files.
+- Use deterministic allow/deny checks for dangerous command classes. Never approve a shell command solely because a model confidence score is high.
+- Keep local computer control in a separate, permissioned local process; do not expose it through the public no-login Edge Function.
