@@ -1,6 +1,7 @@
 (() => {
   "use strict";
   const API = "https://uvggaaxpqispqfcwukmr.supabase.co/functions/v1/calvis-ai";
+  const LOCAL_AGENT_API = "http://127.0.0.1:8765";
   const KEY = "calvis_guest_chats_v1";
   const SKILLS_KEY = "calvis_saved_skills_v1";
   const PERSONAL_KEY = "calvis_personal_context_v1";
@@ -189,11 +190,125 @@
     toast("Wake phrase enabled. Say: Hey Thursday, wake up.");
     scheduleWakeRestart();
   }
+
+  async function localAgentRequest(path, payload) {
+    let response;
+    try {
+      response = await fetch(LOCAL_AGENT_API + path, {
+        method: payload ? "POST" : "GET",
+        headers: payload ? { "Content-Type": "application/json" } : {},
+        body: payload ? JSON.stringify(payload) : undefined,
+        cache: "no-store"
+      });
+    } catch {
+      throw new Error("Could not reach the local agent runtime. Start scripts/start_agent_runtime_mac.sh and allow local network access if the browser asks.");
+    }
+    let result = {};
+    try { result = await response.json(); } catch { throw new Error("The local agent returned an unreadable response."); }
+    if (!response.ok) throw new Error(result.error || "The local agent request failed.");
+    return result;
+  }
+  function agentOutput(titleText, bodyText, steps) {
+    const root = $("agentOutput"); root.replaceChildren();
+    const title = document.createElement("b"); title.className = "agent-output-title"; title.textContent = titleText;
+    const body = document.createElement("pre"); body.className = "agent-output-body"; body.textContent = bodyText || "";
+    root.append(title, body);
+    (steps || []).forEach(step => {
+      const item = document.createElement("div"); item.className = "agent-step";
+      const name = document.createElement("b"); name.textContent = step.agent + " · " + step.model;
+      const detail = document.createElement("p"); detail.textContent = step.summary || "";
+      item.append(name, detail); root.append(item);
+    });
+  }
+  async function refreshAgentStatus() {
+    const status = $("agentRuntimeStatus");
+    status.textContent = "Checking local runtime…"; status.classList.remove("offline");
+    try {
+      const result = await localAgentRequest("/health");
+      status.textContent = result.providerConfigured
+        ? "Local runtime online · " + result.knowledgeIndex
+        : "Runtime online · OpenRouter key missing";
+      status.classList.toggle("offline", !result.providerConfigured);
+    } catch {
+      status.textContent = "Local runtime offline";
+      status.classList.add("offline");
+    }
+  }
+  async function runAgentWorkflow() {
+    const task = $("agentTask").value.trim();
+    if (!task) { toast("Describe the task for the agent team first."); $("agentTask").focus(); return; }
+    const button = $("runAgent"); button.disabled = true; button.textContent = "Agents working…";
+    agentOutput("Running planner → specialist → reviewer", "The local runtime is preparing a bounded workflow. It will make at most three model calls and will not run commands or modify files.");
+    try {
+      const result = await localAgentRequest("/v1/agent/run", {
+        task, mode: $("agentMode").value, context: $("agentContext").value
+      });
+      agentOutput("Agent workflow complete · " + result.steps.length + " stages · " + result.retrieved_chunks + " local knowledge chunks", result.answer, result.steps);
+    } catch (error) {
+      agentOutput("Agent workflow could not finish", error instanceof Error ? error.message : "Unknown error.");
+      await refreshAgentStatus();
+    } finally { button.disabled = false; button.textContent = "Run 3-agent workflow"; }
+  }
+  async function reviewSubmittedCode() {
+    const code = $("reviewCodeText").value;
+    if (!code.trim()) { toast("Paste the code you want reviewed."); $("reviewCodeText").focus(); return; }
+    const button = $("reviewCode"); button.disabled = true; button.textContent = "Reviewing…";
+    try {
+      const result = await localAgentRequest("/v1/review", {
+        task: $("agentTask").value.trim() || "Review this submitted code for correctness, maintainability and security.",
+        files: [{ path: $("reviewCodePath").value.trim() || "pasted-code.txt", content: code }]
+      });
+      agentOutput("Read-only code review · " + result.model, result.review);
+    } catch (error) {
+      agentOutput("Code review unavailable", error instanceof Error ? error.message : "Unknown error.");
+      await refreshAgentStatus();
+    } finally { button.disabled = false; button.textContent = "Review submitted code"; }
+  }
+  async function indexKnowledgeDocument() {
+    const name = $("knowledgeName").value.trim(); const content = $("knowledgeText").value;
+    if (!name || !content.trim()) { toast("Add a document name and its text first."); return; }
+    const button = $("indexKnowledge"); button.disabled = true; button.textContent = "Indexing…";
+    try {
+      const result = await localAgentRequest("/v1/knowledge/index", { name, content });
+      $("knowledgeOutput").textContent = "Indexed " + result.chunks_indexed + " text chunks locally in SQLite FTS5.";
+      $("knowledgeText").value = "";
+    } catch (error) {
+      $("knowledgeOutput").textContent = error instanceof Error ? error.message : "Knowledge indexing failed.";
+    } finally { button.disabled = false; button.textContent = "Index this document locally"; }
+  }
+  async function searchKnowledgeIndex() {
+    const query = $("knowledgeQuery").value.trim();
+    if (!query) { toast("Enter a search phrase first."); return; }
+    const root = $("knowledgeOutput"); root.textContent = "Searching local knowledge…";
+    try {
+      const result = await localAgentRequest("/v1/knowledge/search", { query, limit: 8 });
+      root.replaceChildren();
+      if (!result.results.length) { root.textContent = "No matching local passages found."; return; }
+      result.results.forEach(item => {
+        const section = document.createElement("article"); section.className = "agent-step";
+        const title = document.createElement("b"); title.textContent = item.name + " · chunk " + (Number(item.chunk) + 1);
+        const body = document.createElement("p"); body.textContent = item.content;
+        section.append(title, body); root.append(section);
+      });
+    } catch (error) { root.textContent = error instanceof Error ? error.message : "Knowledge search failed."; }
+  }
+  function setupAgentPanel() {
+    $("agentToggle").addEventListener("click", () => {
+      $("agentPanel").hidden = !$("agentPanel").hidden;
+      if (!$("agentPanel").hidden) { $("personalPanel").hidden = true; refreshAgentStatus(); }
+    });
+    $("closeAgent").addEventListener("click", () => $("agentPanel").hidden = true);
+    $("runAgent").addEventListener("click", runAgentWorkflow);
+    $("reviewCode").addEventListener("click", reviewSubmittedCode);
+    $("indexKnowledge").addEventListener("click", indexKnowledgeDocument);
+    $("searchKnowledge").addEventListener("click", searchKnowledgeIndex);
+  }
+
   function setupPersonalContext() {
     $("diaryDate").value = localDateValue();
     $("calendarWhen").value = localDateValue() + "T09:00";
     renderPersonal();
-    $("personalToggle").addEventListener("click", () => { $("personalPanel").hidden = !$("personalPanel").hidden; if (!$("personalPanel").hidden) renderPersonal(); });
+    $("personalToggle").addEventListener("click", () => { $("personalPanel").hidden = !$("personalPanel").hidden; if (!$("personalPanel").hidden) { $("agentPanel").hidden = true; renderPersonal(); } });
     $("closePersonal").addEventListener("click", () => $("personalPanel").hidden = true);
     document.querySelectorAll("[data-personal-tab]").forEach(button => button.addEventListener("click", () => {
       document.querySelectorAll("[data-personal-tab]").forEach(item => { item.classList.toggle("active", item === button); item.setAttribute("aria-selected", item === button ? "true" : "false"); });
@@ -475,5 +590,5 @@
   });
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&wakeEnabled&&listening){try{recognition.stop();}catch{}}else if(!document.hidden&&wakeEnabled)scheduleWakeRestart();});
   window.addEventListener("beforeunload",()=>{wakeEnabled=false;clearTimeout(wakeRestartTimer);stopSpeech();});
-  renderHistory();renderSkills();setupVoice();setupPersonalContext();newChat();importBrowserContext();checkStatus();
+  renderHistory();renderSkills();setupVoice();setupPersonalContext();setupAgentPanel();newChat();importBrowserContext();checkStatus();
 })();
