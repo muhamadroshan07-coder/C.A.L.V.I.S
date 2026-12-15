@@ -5,7 +5,18 @@ const ALLOWED_ORIGINS = new Set([
   "http://localhost:5173",
   "http://127.0.0.1:5173",
 ]);
-const MODEL = "openrouter/free";
+const DEFAULT_MODEL = "openrouter/free";
+const MODE_MODEL_ENV: Record<string, string> = {
+  assistant: "CALVIS_MODEL_ASSISTANT",
+  study: "CALVIS_MODEL_STUDY",
+  coding: "CALVIS_MODEL_CODING",
+  research: "CALVIS_MODEL_RESEARCH",
+};
+
+function modelForMode(mode: string): string {
+  const configured = Deno.env.get(MODE_MODEL_ENV[mode] || "")?.trim();
+  return configured || DEFAULT_MODEL;
+}
 const MAX_BODY = 1000000;
 const MAX_MESSAGES = 10;
 const MAX_MESSAGE = 5000;
@@ -107,7 +118,8 @@ Deno.serve(async (req: Request) => {
     return json({
       ok: true,
       service: "calvis-ai",
-      model: MODEL,
+      model: DEFAULT_MODEL,
+      modeModels: Object.fromEntries(Object.entries(MODE_MODEL_ENV).map(([mode, envName]) => [mode, Deno.env.get(envName)?.trim() || DEFAULT_MODEL])),
       loginRequired: false,
       providerConfigured: Boolean(Deno.env.get("OPENROUTER_API_KEY")),
     }, 200, origin);
@@ -157,6 +169,7 @@ Deno.serve(async (req: Request) => {
 
   const selectedMode = typeof body.mode === "string" ? body.mode : "assistant";
   const mode = Object.hasOwn(MODE_PROMPTS, selectedMode) ? selectedMode : "assistant";
+  const selectedModel = modelForMode(mode);
   const messages: { role: "user" | "assistant"; content: string | Array<Record<string, unknown>> }[] = [];
   let total = 0;
   let imageCount = 0;
@@ -212,28 +225,39 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    const upstream = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    const requestBody = (model: string) => JSON.stringify({
+      model,
+      messages: [
+        { role: "system", content: systemPrompt(mode) },
+        ...messages,
+      ],
+      temperature: 0.65,
+      max_tokens: 1400,
+      tools: [
+        { type: "openrouter:datetime", parameters: { timezone: "Asia/Kolkata" } },
+      ],
+    });
+    const requestHeaders = {
+      "Authorization": "Bearer " + apiKey,
+      "Content-Type": "application/json",
+      "HTTP-Referer": "https://muhamadroshan07-coder.github.io/C.A.L.V.I.S/",
+      "X-Title": "C.A.L.V.I.S.",
+    };
+    let upstream = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
-      headers: {
-        "Authorization": "Bearer " + apiKey,
-        "Content-Type": "application/json",
-        "HTTP-Referer": "https://muhamadroshan07-coder.github.io/C.A.L.V.I.S/",
-        "X-Title": "C.A.L.V.I.S.",
-      },
-      body: JSON.stringify({
-        model: MODEL,
-        messages: [
-          { role: "system", content: systemPrompt(mode) },
-          ...messages,
-        ],
-        temperature: 0.65,
-        max_tokens: 1400,
-        tools: [
-          { type: "openrouter:datetime", parameters: { timezone: "Asia/Kolkata" } },
-        ],
-      }),
+      headers: requestHeaders,
+      body: requestBody(selectedModel),
       signal: AbortSignal.timeout(35000),
     });
+    if (!upstream.ok && selectedModel !== DEFAULT_MODEL && [404, 408, 429, 500, 502, 503, 504].includes(upstream.status)) {
+      await upstream.body?.cancel();
+      upstream = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: requestHeaders,
+        body: requestBody(DEFAULT_MODEL),
+        signal: AbortSignal.timeout(35000),
+      });
+    }
 
     if (!upstream.ok) {
       if (upstream.status === 429) {
@@ -252,7 +276,7 @@ Deno.serve(async (req: Request) => {
     return json({
       ok: true,
       answer: answer.trim(),
-      model: typeof result.model === "string" ? result.model : MODEL,
+      model: typeof result.model === "string" ? result.model : selectedModel,
     }, 200, origin);
   } catch (error) {
     console.error("C.A.L.V.I.S. request failed:", error instanceof Error ? error.name : "UnknownError");
