@@ -9,7 +9,7 @@ The public website is intentionally a small static client. It calls the C.A.L.V.
 - CORS Origin checks are not authentication. Non-browser clients can spoof Origin, and the in-memory rate limiter is not a global quota system.
 - Do not treat the public endpoint as a private personal API. The OpenRouter free capacity limits can change and the model route may be busy.
 - Chat history and saved skills remain in local browser storage. They are not encrypted cloud backups and do not sync between devices.
-- Text, images, attachments and imported webpage content are sent to OpenRouter for generation. Do not submit passwords, API keys, private account data or sensitive documents.
+- Text attachments and imported webpage content are sent to OpenRouter for generation. Image input is staged but disabled in the current public UI. Do not submit passwords, API keys, private account data or sensitive documents.
 
 ## Browser companion permissions
 
