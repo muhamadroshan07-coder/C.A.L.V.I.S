@@ -165,7 +165,7 @@
     function draw(now) {
       const dt=lastFrame?Math.min(.05,(now-lastFrame)/1000):0; lastFrame=now;
       const state=$("assistantStage").dataset.state||"idle";
-      if(!reducedMotion) spin+=dt*(state==="thinking"?1.5:state==="speaking"?1.15:state==="listening"||state==="wake"?.88:.34);
+      if(!reducedMotion) spin+=dt*(state==="thinking"?1.5:state==="speaking"?1.15:((state==="listening"||state==="wake")?.88:.34));
       const palette=state==="listening"||state==="wake"
         ? {main:"#00ff88",accent:"#00d4ff",white:"#e5fff4"}
         : state==="thinking" ? {main:"#9b91ff",accent:"#5fcfff",white:"#f0edff"}
@@ -177,8 +177,6 @@
       const pulse=active?.5+.5*Math.sin(now*.006):.15+.08*Math.sin(now*.0015);
 
       // Ground grid, corner rulers and a soft reactor bloom.
-      ctx.fillStyle=ctx.createRadialGradient(cx,cy,2,cx,cy,Math.max(width,height)*.66);
-      ctx.fillStyle.addColorStop?.(0,rgba(palette.main,.105));
       const bloom=ctx.createRadialGradient(cx,cy,2,cx,cy,Math.max(width,height)*.66);
       bloom.addColorStop(0,rgba(palette.main,.12)); bloom.addColorStop(.46,rgba(palette.main,.035)); bloom.addColorStop(1,"rgba(0,6,10,0)");
       ctx.fillStyle=bloom; ctx.fillRect(0,0,width,height);
