@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080d17">
-<meta name="description" content="C.A.L.V.I.S. — a no-login personal AI workspace.">
+<meta name="description" content="C.A.L.V.I.S. — a no-login personal AI workspace with voice, reusable skills and browser context.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://uvggaaxpqispqfcwukmr.supabase.co; img-src 'self' data:; base-uri 'self'; form-action 'self'">
 <title>C.A.L.V.I.S. — Personal AI</title>
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
@@ -23,7 +23,12 @@
   <div class="sidebar-bottom"><div class="guest-card"><span class="guest-mark">⌁</span><div><b>Guest workspace</b><small>Saved on this device</small></div><i></i></div><div class="sidebar-foot">NO ACCOUNT REQUIRED <span>FREE</span></div></div>
 </aside>
 <main class="main">
-  <header class="topbar"><div class="top-left"><button class="menu" id="openMenu" aria-label="Open menu">☰</button><span>Workspace</span><em>/</em><b id="pageTitle">Assistant</b></div><div class="top-right"><span class="status" id="status"><i></i><span>Checking free AI…</span></span><button class="export" id="export" title="Export conversation">↓</button></div></header>
+  <header class="topbar"><div class="top-left"><button class="menu" id="openMenu" aria-label="Open menu">☰</button><span>Workspace</span><em>/</em><b id="pageTitle">Assistant</b></div><div class="top-right"><span class="status" id="status"><i></i><span>Checking free AI…</span></span><button class="top-action" id="skillsToggle" title="Open saved skills">Skills</button><button class="export" id="export" title="Export conversation">↓</button></div></header>
+  <section class="skills-panel" id="skillsPanel" hidden>
+    <div class="skills-heading"><div><b>Saved skills</b><small>Reusable instructions stored only in this browser.</small></div><button id="closeSkills" aria-label="Close skills">×</button></div>
+    <div class="saved-skills" id="savedSkills"></div>
+    <div class="skills-empty" id="skillsEmpty">No saved skills yet. Add a prompt with “Save skill” below.</div>
+  </section>
   <section class="content">
     <div class="welcome" id="welcome">
       <div class="orb"><span>C</span><i></i><b></b></div>
@@ -34,11 +39,11 @@
         <button data-prompt="Explain a difficult topic clearly, with a simple example."><i class="cyan">✧</i><b>Learn something</b><small>Clear explanations, one step at a time</small><em>↗</em></button>
         <button data-prompt="Help me plan and structure a project."><i class="purple">◈</i><b>Plan a project</b><small>Turn an idea into an actionable plan</small><em>↗</em></button>
         <button data-prompt="Help me review this code and suggest improvements."><i class="blue">{ }</i><b>Build with code</b><small>Understand, debug, and create</small><em>↗</em></button>
-        <button data-prompt="Help me research this subject. Separate facts from uncertainty."><i class="amber">⌕</i><b>Explore a subject</b><small>Reason carefully and compare ideas</small><em>↗</em></button>
+        <button data-prompt="Research this subject. Separate verified facts from assumptions and cite reliable sources when sources are provided."><i class="amber">⌕</i><b>Explore a subject</b><small>Reason carefully and compare ideas</small><em>↗</em></button>
       </div>
       <div class="welcome-note">◇ No sign-in · Free AI route · History stays in this browser</div>
     </div>
-    <div class="chat" id="chat" hidden><div class="messages" id="messages"></div><div class="typing" id="typing" hidden><span class="avatar">C</span><div><i></i><i></i><i></i><small>C.A.L.V.I.S. is thinking</small></div></div></div>
+    <div class="chat" id="chat" hidden><div class="messages" id="messages"></div><div class="typing" id="typing" hidden><span class="avatar">C</span><div><i></i><i></i><i></i><small>C.A.L.V.I.S. is thinking · press ■ to stop</small></div></div></div>
   </section>
   <footer class="composer-wrap">
     <div class="file-chip" id="fileChip" hidden></div>
@@ -47,10 +52,14 @@
       <input type="file" id="file" hidden accept=".txt,.md,.csv,.json,.js,.ts,.py,.html,.css,.sql,.log">
       <textarea id="input" rows="1" placeholder="Message C.A.L.V.I.S.…"></textarea>
       <select id="mode" aria-label="Assistant mode"><option value="assistant">Assistant</option><option value="study">Study</option><option value="coding">Coding</option><option value="research">Research</option></select>
-      <button id="send" class="send" aria-label="Send message">↑</button>
+      <button id="send" class="send" aria-label="Send message" title="Send message">↑</button>
     </div>
-    <div class="composer-foot"><span>Enter to send · Shift + Enter for a new line</span><span><i></i> Free model route · limits apply</span></div>
-    <div class="privacy">Do not share passwords, private keys or sensitive information. Attached text is sent to the AI provider.</div>
+    <div class="composer-tools">
+      <div class="tool-actions"><button id="voice" class="tool-button" type="button" title="Push to talk">🎙 Voice</button><button id="saveSkill" class="tool-button" type="button" title="Save the current prompt as a reusable skill">☆ Save skill</button><select id="speechLanguage" aria-label="Voice language" title="Voice language"><option value="en-IN">English (India)</option><option value="ta-IN">தமிழ்</option><option value="hi-IN">हिन्दी</option><option value="en-US">English (US)</option></select></div>
+      <span class="tool-note">Enter to send · Shift + Enter for a new line</span>
+    </div>
+    <div class="composer-foot"><span>Browser voice · local skills · import current tab with the Chrome companion</span><span><i></i> Free model route · limits apply</span></div>
+    <div class="privacy">Do not share passwords, private keys or sensitive information. Attached text and imported page content are sent to the AI provider.</div>
   </footer>
 </main>
 </div>
