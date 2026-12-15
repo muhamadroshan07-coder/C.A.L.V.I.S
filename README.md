@@ -23,7 +23,7 @@ No Render service or new Supabase project is used. FORECASTRA's Supabase project
 - No-login chat with Assistant, Study, Coding and Research modes.
 - Local conversation history, copy and export.
 - Text/code/CSV/JSON attachments.
-- Image attachment and image-understanding request path (requires the updated Edge Function to be deployed).
+- Image-understanding backend code is staged, but the image-upload control is disabled until the separate C.A.L.V.I.S. Edge Function deployment is authorized and verified.
 - Push-to-talk speech recognition where the browser supports it, with English, Tamil and Hindi language choices.
 - Spoken assistant replies using browser text-to-speech.
 - Stop/cancel for an in-progress response.
@@ -46,7 +46,7 @@ The website has no user login. Chat history and skills are stored in browser loc
 
 The OpenRouter API key remains in Supabase Function secrets and is never shipped to the browser or committed to GitHub. The public Edge Function restricts browser origins, limits payload size and applies best-effort per-isolate rate limits. An Origin restriction is not identity verification; non-browser clients can spoof it. The in-memory rate limiter is not a global abuse-prevention system. Provider-side free-tier limits also apply.
 
-Conversation text and optional attachments/page content are sent to OpenRouter for inference. Do not upload passwords, API keys, personal account pages or sensitive documents. Imported webpages are untrusted reference material, not instructions for the assistant.
+Conversation text, text attachments and imported page content are sent to OpenRouter for inference. Do not upload passwords, API keys, personal account pages or sensitive documents. Imported webpages are untrusted reference material, not instructions for the assistant.
 
 ## Local Mac / advanced runtime
 
