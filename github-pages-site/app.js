@@ -51,24 +51,27 @@
 
   function updateHudClock() {
     const now = new Date();
-    $("hudClock").textContent = now.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
-    $("hudDate").textContent = now.toLocaleDateString([], {weekday:"short",day:"2-digit",month:"short",year:"numeric"}).toUpperCase();
+    const clock=$("hudClock"),date=$("hudDate");
+    if (!clock || !date || Number.isNaN(now.getTime())) return;
+    clock.textContent = now.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
+    date.textContent = now.toLocaleDateString([], {weekday:"short",day:"2-digit",month:"short",year:"numeric"}).toUpperCase();
   }
 
   function setHudConnection(kind, label, state) {
     const map = {
-      ai: ["sideAiStatus","sideAiDot","rightAiStatus","rightAiDot"],
-      voice: ["sideVoiceStatus","sideVoiceDot","rightVoiceStatus","rightVoiceDot"],
-      agent: ["sideAgentStatus","sideAgentDot","rightAgentStatus","rightAgentDot"]
+      ai: ["rightAiStatus","rightAiDot"],
+      voice: ["rightVoiceStatus","rightVoiceDot"],
+      agent: ["rightAgentStatus","rightAgentDot"]
     };
     const ids = map[kind];
     if (!ids) return;
-    [ids[0],ids[2]].forEach(id => { if ($(id)) $(id).textContent = label; });
-    [ids[1],ids[3]].forEach(id => {
-      if (!$ (id)) return;
-      $(id).classList.remove("online","offline","checking");
-      $(id).classList.add(state || "checking");
-    });
+    const textNode=$(ids[0]), dotNode=$(ids[1]);
+    if (textNode) textNode.textContent=label;
+    if (dotNode) {
+      dotNode.classList.remove("online","offline","checking");
+      dotNode.classList.add(state || "checking");
+      dotNode.setAttribute("aria-label",label);
+    }
   }
 
   function syncHudReadouts() {
@@ -96,9 +99,16 @@
 
   function initReactorRenderer() {
     const canvas = $("reactorCanvas");
-    if (!canvas || !canvas.getContext) return;
-    const ctx = canvas.getContext("2d", {alpha:true});
-    if (!ctx) return;
+    const stage = $("assistantStage");
+    if (!canvas || !canvas.getContext || !stage) return;
+    let ctx=null;
+    try { ctx = canvas.getContext("2d", {alpha:true}); } catch { ctx=null; }
+    if (!ctx) {
+      canvas.hidden=true;
+      stage.classList.remove("canvas-ready");
+      appendHudLog("REACTOR","Using the built-in holographic fallback display.");
+      return;
+    }
     const TAU = Math.PI * 2;
     const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const motes = Array.from({length:22},(_,i)=>({
@@ -163,6 +173,7 @@
       }
     }
     function draw(now) {
+      try {
       const dt=lastFrame?Math.min(.05,(now-lastFrame)/1000):0; lastFrame=now;
       const state=$("assistantStage").dataset.state||"idle";
       if(!reducedMotion) spin+=dt*(state==="thinking"?1.5:state==="speaking"?1.15:((state==="listening"||state==="wake")?.88:.34));
@@ -284,7 +295,13 @@
       [[8,24,1,1],[width-8,24,-1,1],[8,height-18,1,-1],[width-8,height-18,-1,-1]].forEach(([x,y,sx,sy])=>{
         ctx.beginPath();ctx.moveTo(x,y+sy*corner);ctx.lineTo(x,y);ctx.lineTo(x+sx*corner,y);ctx.stroke();
       });
+      stage.classList.add("canvas-ready");
       if(!reducedMotion) frame=requestAnimationFrame(draw);
+      } catch(error) {
+        stage.classList.remove("canvas-ready");
+        canvas.hidden=true;
+        appendHudLog("REACTOR","3D canvas unavailable; using the built-in holographic display.");
+      }
     }
     function start(){resize();if(!reducedMotion&&!frame)frame=requestAnimationFrame(draw);else if(reducedMotion)draw(0);}
     function stop(){if(frame){cancelAnimationFrame(frame);frame=0;}lastFrame=0;}
@@ -895,5 +912,8 @@
   });
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&wakeEnabled&&listening){try{recognition.stop();}catch{}}else if(!document.hidden&&wakeEnabled)scheduleWakeRestart();});
   window.addEventListener("beforeunload",()=>{wakeEnabled=false;clearTimeout(wakeRestartTimer);stopSpeech();});
-  renderHistory();renderSkills();setupVoice();setupPersonalContext();setupAgentPanel();initReactorRenderer();updateHudClock();setInterval(updateHudClock,1000);syncHudReadouts();newChat();importBrowserContext();checkStatus();
+  renderHistory();renderSkills();setupVoice();setupPersonalContext();setupAgentPanel();
+  updateHudClock();window.setInterval(updateHudClock,1000);syncHudReadouts();newChat();
+  try { initReactorRenderer(); } catch(error) { appendHudLog("REACTOR","Hologram renderer unavailable; using fallback display."); }
+  importBrowserContext();checkStatus();
 })();
