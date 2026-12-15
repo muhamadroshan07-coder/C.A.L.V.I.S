@@ -79,20 +79,24 @@ async function readSelectedTab() {
       func: () => {
         const clean = (value) => String(value || "")
           .replace(/\u00a0/g, " ").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+        const selectedText = clean(window.getSelection ? window.getSelection().toString() : "");
         const transcript = Array.from(document.querySelectorAll("ytd-transcript-segment-renderer"))
           .map((node) => clean(node.innerText || node.textContent)).filter(Boolean);
         const captions = Array.from(document.querySelectorAll(".ytp-caption-segment"))
           .map((node) => clean(node.textContent)).filter(Boolean);
         const videoText = transcript.length ? transcript.join("\n") : captions.join(" ");
         const bodyText = clean(document.body ? document.body.innerText : "");
-        const content = videoText.length > 180
-          ? "VISIBLE VIDEO TRANSCRIPT / CAPTIONS\n" + videoText
-          : bodyText;
+        const content = selectedText.length > 40
+          ? "USER-SELECTED PAGE TEXT\n" + selectedText
+          : videoText.length > 180
+            ? "VISIBLE VIDEO TRANSCRIPT / CAPTIONS\n" + videoText
+            : bodyText;
         return {
           title: clean(document.title).slice(0, 180),
           url: location.href.slice(0, 1000),
           text: content.slice(0, 8000),
-          hasTranscript: videoText.length > 180
+          hasTranscript: !selectedText && videoText.length > 180,
+          hasSelection: selectedText.length > 40
         };
       }
     });
