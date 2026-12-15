@@ -13,7 +13,7 @@ https://muhamadroshan07-coder.github.io/C.A.L.V.I.S/
 - GitHub Pages serves the static browser workspace.
 - A Supabase Edge Function provides the server-side AI gateway.
 - The function is deployed to the existing THURSDAY Supabase project through THURSDAY's existing Actions workflow. THURSDAY's application source is not part of this repository's feature work.
-- OpenRouter's `openrouter/free` route is used; no paid fallback is configured.
+- `openrouter/free` is the default model route. Optional specialist model IDs can be configured server-side; unavailable specialist models fall back to the free route.
 - Chat history and saved prompt skills are stored in the current browser only.
 
 No Render service or new Supabase project is used. FORECASTRA's Supabase project, tables and data are not used or changed.
@@ -25,12 +25,15 @@ No Render service or new Supabase project is used. FORECASTRA's Supabase project
 - Text/code/CSV/JSON attachments.
 - Image-understanding backend code is staged, but the image-upload control is disabled until the separate C.A.L.V.I.S. Edge Function deployment is authorized and verified.
 - Push-to-talk speech recognition where the browser supports it, with English, Tamil and Hindi language choices.
+- An opt-in “Hey Thursday, wake up” wake phrase with spoken local greeting and local recall of calendar, diary, mood check-ins and previous conversations.
+- Personal panel for browser-local diary entries, date/time reminders and self-reported mood check-ins.
+- Local Agent Lab for bounded multi-agent tasks, read-only code review and a local SQLite FTS5 knowledge index (requires the local runtime).
 - Spoken assistant replies using browser text-to-speech.
 - Stop/cancel for an in-progress response.
 - Up to 12 reusable prompt skills, saved locally.
 - Mobile-friendly layout.
 
-Voice uses browser speech APIs; it is push-to-talk plus spoken playback, not continuous full-duplex voice. Browser support and language availability vary.
+Voice uses browser speech APIs. Wake phrase listening is opt-in, requires microphone permission and works only while the supported browser tab is open and visible. It is not a system-level wake word or full-duplex voice assistant. Personal calendar reminders are not connected to Google/Apple Calendar and cannot notify while the browser is closed. Mood check-ins are user-reported; the assistant does not infer emotions.
 
 ## Chrome browser companion
 
@@ -50,9 +53,9 @@ Conversation text, text attachments and imported page content are sent to OpenRo
 
 ## Local Mac / advanced runtime
 
-The repository also retains OpenJarvis, Open WebUI and Mark LVIII source. Their full Python services, local file tools, native desktop automation, camera authentication and integrated multi-agent runtime are **not** part of the public static deployment and have not been end-to-end validated on the target Mac. Do not assume the public website can access the Mac's files, shell, camera or screen.
+The repository retains OpenJarvis, Open WebUI and Mark LVIII source, plus the new `agent-runtime/` service. The local Agent Lab supports bounded planning/specialist/reviewer calls, read-only submitted-code review and local FTS5 retrieval. It does not run shell commands, access arbitrary files, modify code, control the desktop, camera or screen, or connect Google/Apple accounts. The combined OpenJarvis/Open WebUI stack and the new service still need testing on the target Mac.
 
-Local runtime setup scripts remain under `scripts/`. Review the configuration and security controls before running local services.
+To start the Agent Lab, add `OPENROUTER_API_KEY` to the local Git-ignored `.env` file and run `bash scripts/start_agent_runtime_mac.sh`. The service binds to `127.0.0.1:8765`; keep it local and do not expose it on a public network.
 
 ## Deployment
 
@@ -61,3 +64,15 @@ The Pages workflow publishes `github-pages-site/` from the `main` branch when th
 The canonical AI function source is `supabase/functions/calvis-ai/index.ts`. Changes to that file do not automatically deploy the backend. After a function update, run the existing **Deploy THURSDAY AI gateway** workflow in the THURSDAY repository. That workflow checks out this repository and deploys the C.A.L.V.I.S. function to the dedicated THURSDAY Supabase project using existing secrets; this project work does not modify THURSDAY's application files.
 
 The image and datetime additions in the function source require that deployment step before they are live.
+
+## Optional coding-agent safety integration
+
+An optional Jev-based permission hook for Claude Code, Codex CLI, Cursor and OpenCode is available on the `feat/agent-cookbook-upgrade` branch. It keeps the agents' permission prompts enabled, applies deterministic command filtering first, and leaves unknown or consequential commands on manual approval. Setup and limitations: [Agent Cookbook Upgrade](docs/AGENT_COOKBOOK_UPGRADE.md).
+
+This local hook is separate from the public website and requires a local Bun installation plus an OpenRouter API key for Jev Decisions requests. It is not active until configured on the local machine.
+
+## Personal context and local agent lab
+
+The public workspace includes an opt-in "Hey Thursday" wake phrase and a browser-local Personal panel for diary entries, calendar reminders and self-reported mood check-ins. These records remain in this browser and are not sent to AI unless the user explicitly inserts them into a message. The wake phrase requires a supported browser, microphone permission and an open/visible tab.
+
+The optional local agent runtime is documented in [Local Agent Runtime](docs/LOCAL_AGENT_RUNTIME.md). It provides bounded planner/specialist/reviewer workflows, read-only code review and SQLite FTS5 knowledge retrieval. It binds to loopback and does not run shell commands, read arbitrary local files or modify source files. Hosted model selection can be configured with Supabase Function secrets `CALVIS_MODEL_ASSISTANT`, `CALVIS_MODEL_STUDY`, `CALVIS_MODEL_CODING` and `CALVIS_MODEL_RESEARCH`; unset values continue to use `openrouter/free`.

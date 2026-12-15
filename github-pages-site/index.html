@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080d17">
 <meta name="description" content="C.A.L.V.I.S. — a no-login personal AI workspace with voice, reusable skills and browser context.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://uvggaaxpqispqfcwukmr.supabase.co; img-src 'self' data:; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://uvggaaxpqispqfcwukmr.supabase.co http://127.0.0.1:8765; img-src 'self' data:; base-uri 'self'; form-action 'self'">
 <title>C.A.L.V.I.S. — Personal AI</title>
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./styles.css">
@@ -20,31 +20,148 @@
   <div class="nav-active"><span>✳</span> Assistant <i></i></div>
   <div class="history-head"><span>RECENT</span><button id="clearHistory">Clear</button></div>
   <div class="history" id="history"></div>
+  <section class="sidebar-telemetry" aria-label="Live system connections">
+    <div class="section-label">LIVE SYSTEMS</div>
+    <div class="side-system-row"><span class="side-system-dot checking" id="sideAiDot"></span><span>AI GATEWAY</span><b id="sideAiStatus">CHECKING</b></div>
+    <div class="side-system-row"><span class="side-system-dot checking" id="sideVoiceDot"></span><span>VOICE ENGINE</span><b id="sideVoiceStatus">CHECKING</b></div>
+    <div class="side-system-row"><span class="side-system-dot checking" id="sideAgentDot"></span><span>LOCAL AGENT</span><b id="sideAgentStatus">CHECKING</b></div>
+  </section>
   <div class="sidebar-bottom"><div class="guest-card"><span class="guest-mark">⌁</span><div><b>Guest workspace</b><small>Saved on this device</small></div><i></i></div><div class="sidebar-foot">NO ACCOUNT REQUIRED <span>FREE</span></div></div>
 </aside>
 <main class="main">
-  <header class="topbar"><div class="top-left"><button class="menu" id="openMenu" aria-label="Open menu">☰</button><span>Workspace</span><em>/</em><b id="pageTitle">Assistant</b></div><div class="top-right"><span class="status" id="status"><i></i><span>Checking free AI…</span></span><button class="top-action" id="skillsToggle" title="Open saved skills">Skills</button><button class="export" id="export" title="Export conversation">↓</button></div></header>
+  <header class="topbar">
+    <div class="top-left">
+      <button class="menu" id="openMenu" aria-label="Open menu">☰</button>
+      <div class="top-brand"><span class="top-mark">C</span><span><b>C.A.L.V.I.S.</b><small>PERSONAL AI SYSTEM</small></span></div>
+      <span class="header-state" id="headerState" data-state="idle"><i></i><span>READY</span></span>
+      <b id="pageTitle" class="sr-only">Assistant</b>
+    </div>
+    <div class="top-right">
+      <div class="clock-display"><b id="hudClock">00:00:00</b><small id="hudDate">-- --- ----</small></div>
+      <span class="status" id="status"><i></i><span>Checking free AI…</span></span>
+      <button class="top-action" id="skillsToggle" title="Open saved skills">Skills</button>
+      <button class="top-action" id="personalToggle" title="Open your private diary, calendar and mood notes">Personal</button>
+      <button class="top-action" id="agentToggle" title="Open the local multi-agent workspace">Agents</button>
+      <button class="export" id="export" title="Export conversation">↓</button>
+    </div>
+  </header>
   <section class="skills-panel" id="skillsPanel" hidden>
     <div class="skills-heading"><div><b>Saved skills</b><small>Reusable instructions stored only in this browser.</small></div><button id="closeSkills" aria-label="Close skills">×</button></div>
     <div class="saved-skills" id="savedSkills"></div>
     <div class="skills-empty" id="skillsEmpty">No saved skills yet. Add a prompt with “Save skill” below.</div>
   </section>
+  <section class="personal-panel" id="personalPanel" hidden aria-label="Personal context">
+    <div class="personal-heading"><div><b>Personal context</b><small>Diary, calendar and mood notes stay in this browser; they are not encrypted or synced. They are not shared with AI unless you choose to insert them.</small></div><button id="closePersonal" aria-label="Close personal context">×</button></div>
+    <div class="personal-tabs" role="tablist" aria-label="Personal context sections">
+      <button class="personal-tab active" type="button" data-personal-tab="diary" aria-selected="true">Diary</button>
+      <button class="personal-tab" type="button" data-personal-tab="calendar" aria-selected="false">Calendar</button>
+      <button class="personal-tab" type="button" data-personal-tab="mood" aria-selected="false">Mood check-in</button>
+    </div>
+    <section class="personal-view" id="personalDiary" aria-label="Diary">
+      <label for="diaryDate">Entry date</label><input id="diaryDate" type="date">
+      <label for="diaryText">What would you like to remember?</label><textarea id="diaryText" rows="3" maxlength="4000" placeholder="Write a private note or reflection…"></textarea>
+      <button id="saveDiary" class="personal-save" type="button">Save diary entry</button>
+      <div class="personal-list-title">Recent diary entries</div><div id="diaryList" class="personal-list"></div>
+    </section>
+    <section class="personal-view" id="personalCalendar" hidden aria-label="Calendar">
+      <label for="calendarTitle">Event or reminder</label><input id="calendarTitle" type="text" maxlength="120" placeholder="e.g. Science project review">
+      <label for="calendarWhen">Date and time</label><input id="calendarWhen" type="datetime-local">
+      <label for="calendarNotes">Notes (optional)</label><input id="calendarNotes" type="text" maxlength="500" placeholder="Place, preparation or details">
+      <button id="saveCalendar" class="personal-save" type="button">Add calendar reminder</button>
+      <div class="personal-list-title">Upcoming reminders</div><div id="calendarList" class="personal-list"></div>
+      <p class="personal-hint">These are local reminders shown when C.A.L.V.I.S. is open or when you use the wake phrase. This is not connected to Google Calendar or Apple Calendar and cannot notify you while the browser is closed.</p>
+    </section>
+    <section class="personal-view" id="personalMood" hidden aria-label="Mood check-in">
+      <label for="moodValue">How are you feeling right now?</label>
+      <select id="moodValue"><option value="Good">Good</option><option value="Calm">Calm</option><option value="Excited">Excited</option><option value="Okay">Okay</option><option value="Tired">Tired</option><option value="Stressed">Stressed</option><option value="Low">Low</option><option value="Unsure">Not sure</option></select>
+      <label for="moodNote">Anything you want to add? (optional)</label><input id="moodNote" type="text" maxlength="500" placeholder="A short note in your own words">
+      <button id="saveMood" class="personal-save" type="button">Save mood check-in</button>
+      <div class="personal-list-title">Recent check-ins</div><div id="moodList" class="personal-list"></div>
+      <p class="personal-hint">Mood is recorded only when you choose an option. C.A.L.V.I.S. does not infer or diagnose feelings from your voice or writing.</p>
+    </section>
+    <div class="personal-footer"><button id="insertPersonalContext" type="button">Insert selected personal context into chat</button><button id="clearPersonal" type="button">Delete personal data</button></div>
+  </section>
+  <section class="agent-panel" id="agentPanel" hidden aria-label="Local agent workspace">
+    <div class="agent-heading"><div><b>Local Agent Lab</b><small>Planner → Specialist → Reviewer · local-only runtime · no shell execution</small></div><div class="agent-status" id="agentRuntimeStatus">Checking local runtime…</div><button id="closeAgent" aria-label="Close agent workspace">×</button></div>
+    <div class="agent-grid">
+      <div class="agent-field agent-wide"><label for="agentTask">Task</label><textarea id="agentTask" rows="2" maxlength="5000" placeholder="Describe what you want the agents to plan, analyze or help code…"></textarea></div>
+      <div class="agent-field"><label for="agentMode">Specialist</label><select id="agentMode"><option value="research">Research specialist</option><option value="coding">Coding specialist</option><option value="planning">Planning specialist</option></select></div>
+      <div class="agent-field"><label for="agentContext">Extra context (optional)</label><textarea id="agentContext" rows="2" maxlength="55000" placeholder="Paste only the project context you want to share…"></textarea></div>
+      <div class="agent-field agent-wide agent-actions"><button id="runAgent" type="button" class="agent-primary">Run 3-agent workflow</button><button id="reviewCode" type="button" class="agent-secondary">Review submitted code</button></div>
+      <div class="agent-field agent-wide"><label for="reviewCodePath">Code file name</label><input id="reviewCodePath" type="text" maxlength="180" value="pasted-code.txt"><label for="reviewCodeText">Code to review (read-only)</label><textarea id="reviewCodeText" rows="3" maxlength="55000" placeholder="Paste code here. The reviewer will not execute or modify it."></textarea></div>
+    </div>
+    <div id="agentOutput" class="agent-output" aria-live="polite">Start the local runtime on your Mac to use these features.</div>
+    <details class="knowledge-box">
+      <summary>Local knowledge index (SQLite FTS5)</summary>
+      <div class="agent-grid">
+        <div class="agent-field"><label for="knowledgeName">Document name</label><input id="knowledgeName" type="text" maxlength="180" placeholder="Project notes or research source"></div>
+        <div class="agent-field"><label for="knowledgeText">Document text</label><textarea id="knowledgeText" rows="3" maxlength="120000" placeholder="Paste text to index locally…"></textarea></div>
+        <div class="agent-field agent-wide agent-actions"><button id="indexKnowledge" type="button" class="agent-secondary">Index this document locally</button></div>
+        <div class="agent-field"><label for="knowledgeQuery">Search indexed notes</label><input id="knowledgeQuery" type="text" maxlength="1000" placeholder="Search your local knowledge"></div>
+        <div class="agent-field agent-actions"><button id="searchKnowledge" type="button" class="agent-secondary">Search index</button></div>
+      </div>
+      <div id="knowledgeOutput" class="agent-output"></div>
+    </details>
+    <p class="agent-privacy">Prompts and submitted code are sent to OpenRouter for model processing. The local index stays on this Mac. Never paste passwords, private keys or sensitive personal data.</p>
+  </section>
   <section class="content">
+    <section class="assistant-stage" id="assistantStage" data-state="idle" aria-label="C.A.L.V.I.S. holographic reactor display">
+      <div class="scene-heading"><span>HOLOGRAPHIC REACTOR <i>/</i> 3D FIELD</span><span class="scene-live"><i></i> SYSTEM ONLINE</span></div>
+      <canvas class="reactor-canvas" id="reactorCanvas" aria-hidden="true"></canvas>
+      <button class="reactor-control" id="orbControl" type="button" aria-label="Start voice input" title="Tap the reactor to speak to C.A.L.V.I.S."></button>
+      <div class="scene-readout scene-readout-left"><small>ENGINE</small><b id="sceneEngine">FREE ROUTE</b><small>PROTOCOL</small><b>CALVIS / 01</b></div>
+      <div class="scene-readout scene-readout-right"><small>MODE</small><b id="sceneMode">ASSISTANT</b><small>SESSION</small><b id="sceneSession">LOCAL</b></div>
+      <div class="orb-caption">
+        <div class="orb-wordmark">C.A.L.V.I.S.</div>
+        <div class="orb-status-line"><span class="orb-status-dot"></span><span id="orbStatusLabel">READY</span></div>
+        <p id="orbStatusMeta">Your personal intelligence · Tap the reactor to speak</p>
+        <div class="orb-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </section>
     <div class="welcome" id="welcome">
-      <div class="orb"><span>C</span><i></i><b></b></div>
       <div class="eyebrow">YOUR ADAPTIVE AI WORKSPACE</div>
-      <h1>Think clearly.<br><span>Build brilliantly.</span></h1>
-      <p>A calm space to ask questions, explore ideas, learn, and create.<br>What shall we work on today?</p>
+      <h1>Your world.<br><span>One intelligence.</span></h1>
+      <p>Ask naturally. Explore deeply. Build confidently.<br>C.A.L.V.I.S. is ready when you are.</p>
       <div class="cards">
         <button data-prompt="Explain a difficult topic clearly, with a simple example."><i class="cyan">✧</i><b>Learn something</b><small>Clear explanations, one step at a time</small><em>↗</em></button>
         <button data-prompt="Help me plan and structure a project."><i class="purple">◈</i><b>Plan a project</b><small>Turn an idea into an actionable plan</small><em>↗</em></button>
         <button data-prompt="Help me review this code and suggest improvements."><i class="blue">{ }</i><b>Build with code</b><small>Understand, debug, and create</small><em>↗</em></button>
         <button data-prompt="Research this subject. Separate verified facts from assumptions and cite reliable sources when sources are provided."><i class="amber">⌕</i><b>Explore a subject</b><small>Reason carefully and compare ideas</small><em>↗</em></button>
       </div>
-      <div class="welcome-note">◇ No sign-in · Free AI route · History stays in this browser</div>
+      <div class="welcome-note">◇ No sign-in · Free AI route · Diary, calendar and mood stay on this device</div>
     </div>
     <div class="chat" id="chat" hidden><div class="messages" id="messages"></div><div class="typing" id="typing" hidden><span class="avatar">C</span><div><i></i><i></i><i></i><small>C.A.L.V.I.S. is thinking · press ■ to stop</small></div></div></div>
   </section>
+  <aside class="right-hud" id="rightHud" aria-label="System diagnostics and communications">
+    <section class="holo-card">
+      <div class="holo-card-head"><b>SYSTEMS</b><span>LIVE</span></div>
+      <div class="right-system-row"><span class="side-system-dot checking" id="rightAiDot"></span><span><small>AI GATEWAY</small><b id="rightAiStatus">CHECKING</b></span></div>
+      <div class="right-system-row"><span class="side-system-dot checking" id="rightVoiceDot"></span><span><small>VOICE ENGINE</small><b id="rightVoiceStatus">CHECKING</b></span></div>
+      <div class="right-system-row"><span class="side-system-dot checking" id="rightAgentDot"></span><span><small>LOCAL AGENT</small><b id="rightAgentStatus">CHECKING</b></span></div>
+    </section>
+    <section class="holo-card session-card">
+      <div class="holo-card-head"><b>SESSION</b><span>OVERVIEW</span></div>
+      <div class="readout-grid">
+        <div><small>ACTIVE MODE</small><b id="rightMode">ASSISTANT</b></div>
+        <div><small>CONVERSATIONS</small><b id="rightConversations">0</b></div>
+        <div><small>SAVED SKILLS</small><b id="rightSkills">0 / 12</b></div>
+        <div><small>STORAGE</small><b id="rightStorage">BROWSER</b></div>
+      </div>
+    </section>
+    <section class="holo-card comm-card">
+      <div class="holo-card-head"><b>COMMUNICATIONS</b><span>LOG</span></div>
+      <div class="comm-log" id="hudActivity" aria-live="polite">
+        <div class="comm-entry"><i></i><span><b>SYSTEM READY</b><small>Awaiting your first command</small></span><time>--:--</time></div>
+      </div>
+    </section>
+    <section class="holo-card command-card">
+      <div class="holo-card-head"><b>COMMAND</b><span>QUICK ACCESS</span></div>
+      <button class="holo-command" id="rightPersonal" type="button"><span>◈</span> PERSONAL CONTEXT <i>↗</i></button>
+      <button class="holo-command" id="rightAgents" type="button"><span>⌘</span> AGENT LAB <i>↗</i></button>
+      <button class="holo-command" id="rightSkills" type="button"><span>✧</span> SAVED SKILLS <i>↗</i></button>
+    </section>
+    <div class="right-hud-foot"><span>MARK LVIII INSPIRED HUD</span><span>SECURE SESSION</span></div>
+  </aside>
   <footer class="composer-wrap">
     <div class="file-chip" id="fileChip" hidden></div>
     <div class="composer">
@@ -55,10 +172,10 @@
       <button id="send" class="send" aria-label="Send message" title="Send message">↑</button>
     </div>
     <div class="composer-tools">
-      <div class="tool-actions"><button id="voice" class="tool-button" type="button" title="Push to talk">🎙 Voice</button><button id="saveSkill" class="tool-button" type="button" title="Save the current prompt as a reusable skill">☆ Save skill</button><select id="speechLanguage" aria-label="Voice language" title="Voice language"><option value="en-IN">English (India)</option><option value="ta-IN">தமிழ்</option><option value="hi-IN">हिन्दी</option><option value="en-US">English (US)</option></select></div>
+      <div class="tool-actions"><button id="voice" class="tool-button" type="button" title="Push to talk">🎙 Voice</button><button id="wakeWord" class="tool-button" type="button" title="Arm microphone for the phrase Hey Thursday, wake up">◉ Wake phrase</button><button id="saveSkill" class="tool-button" type="button" title="Save the current prompt as a reusable skill">☆ Save skill</button><select id="speechLanguage" aria-label="Voice language" title="Voice language"><option value="en-IN">English (India)</option><option value="ta-IN">தமிழ்</option><option value="hi-IN">हिन्दी</option><option value="en-US">English (US)</option></select></div>
       <span class="tool-note">Enter to send · Shift + Enter for a new line</span>
     </div>
-    <div class="composer-foot"><span>Browser voice · local skills · import current tab with the Chrome companion</span><span><i></i> Free model route · limits apply</span></div>
+    <div class="composer-foot"><span>Say “Hey Thursday, wake up” while Wake phrase is enabled · local personal context</span><span><i></i> Free model route · limits apply</span></div>
     <div class="privacy">Do not share passwords, private keys or sensitive information. Attached text and imported page content are sent to the AI provider.</div>
   </footer>
 </main>
