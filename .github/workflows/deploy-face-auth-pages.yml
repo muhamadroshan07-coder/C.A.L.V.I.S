@@ -46,7 +46,7 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: github-pages-site
-          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
           retention-days: 1
       - name: Publish website
         uses: actions/deploy-pages@v4
