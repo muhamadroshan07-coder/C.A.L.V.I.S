@@ -445,3 +445,86 @@
 @media(prefers-reduced-motion:reduce){
   .orb-wave i{animation:none!important}
 }
+
+
+/* Guaranteed visible hologram when the canvas renderer is unavailable */
+.reactor-fallback{
+  position:absolute;z-index:1;left:50%;top:43%;width:210px;height:190px;
+  transform:translate(-50%,-50%);pointer-events:none;opacity:1;
+  transition:opacity .45s ease,visibility .45s ease;
+}
+.assistant-stage.canvas-ready .reactor-fallback{opacity:0;visibility:hidden}
+.reactor-fallback span{position:absolute;display:block}
+.fallback-orbit{
+  left:50%;top:43%;width:190px;height:98px;border:1px solid rgba(0,212,255,.6);
+  border-radius:50%;transform:translate(-50%,-50%) rotateX(68deg) rotateZ(-24deg);
+  box-shadow:0 0 12px rgba(0,212,255,.12),inset 0 0 10px rgba(0,212,255,.07);
+}
+.fallback-orbit-two{
+  width:170px;height:92px;border-color:rgba(115,155,255,.55);
+  transform:translate(-50%,-50%) rotateX(68deg) rotateZ(35deg);
+  animation:fallback-orbit-spin 16s linear infinite;
+}
+.fallback-orbit-three{
+  width:145px;height:78px;border-color:rgba(0,255,180,.28);
+  transform:translate(-50%,-50%) rotateY(68deg) rotateZ(-18deg);
+  animation:fallback-orbit-reverse 20s linear infinite;
+}
+.fallback-core{
+  left:50%;top:43%;width:84px;height:84px;border-radius:50%;
+  transform:translate(-50%,-50%);
+  border:1px solid rgba(195,249,255,.85);
+  background:radial-gradient(circle at 31% 23%,#e8ffff 0 2%,#a4f4ff 5%,#39c5ef 16%,#0879a5 39%,#04324e 69%,#00111d 100%);
+  box-shadow:0 0 14px rgba(95,222,255,.95),0 0 38px rgba(0,183,237,.58),0 0 78px rgba(0,115,190,.28),inset -9px -12px 22px rgba(0,5,19,.6);
+  animation:fallback-core-pulse 4.5s ease-in-out infinite;
+}
+.fallback-core::before,.fallback-core::after{
+  content:"";position:absolute;inset:8px;border-radius:50%;border:1px solid rgba(202,250,255,.42);
+  box-shadow:inset 0 0 15px rgba(145,240,255,.22)
+}
+.fallback-core::after{inset:-8px;border-color:rgba(0,212,255,.18);filter:blur(1px)}
+.fallback-core i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at 29% 18%,rgba(255,255,255,.45),transparent 32%)}
+.fallback-core b{
+  position:absolute;inset:0;display:grid;place-items:center;
+  color:#e8fdff;font:800 32px/1 Inter,ui-sans-serif,system-ui,sans-serif;
+  letter-spacing:-.1em;padding-right:3px;text-shadow:0 0 12px rgba(225,253,255,.95),0 0 25px rgba(85,225,255,.75)
+}
+.fallback-light-column{
+  left:50%;top:65%;width:68px;height:55px;transform:translateX(-50%);
+  background:linear-gradient(180deg,rgba(0,212,255,.25),rgba(0,212,255,.02) 75%,transparent);
+  filter:blur(10px)
+}
+.fallback-platform{
+  left:50%;top:78%;width:166px;height:30px;transform:translate(-50%,-50%);
+  border:1px solid rgba(0,212,255,.58);border-radius:50%;
+  background:radial-gradient(ellipse,rgba(0,212,255,.16),rgba(0,25,40,.03) 65%,transparent 72%);
+  box-shadow:0 0 17px rgba(0,212,255,.15),inset 0 0 10px rgba(0,212,255,.12)
+}
+.fallback-particle{
+  width:4px;height:4px;border-radius:50%;background:#bffaff;
+  box-shadow:0 0 10px 3px rgba(0,212,255,.8);animation:fallback-particle-pulse 2.7s ease-in-out infinite
+}
+.fallback-particle-one{left:23%;top:38%}
+.fallback-particle-two{right:19%;top:53%;animation-delay:-.8s}
+.fallback-particle-three{left:34%;top:69%;width:3px;height:3px;animation-delay:-1.5s}
+.reactor-canvas{z-index:2}
+.reactor-control{z-index:3}
+.scene-heading,.orb-caption{z-index:5}
+.scene-readout{z-index:4}
+@keyframes fallback-orbit-spin{from{transform:translate(-50%,-50%) rotateX(68deg) rotateZ(35deg)}to{transform:translate(-50%,-50%) rotateX(68deg) rotateZ(395deg)}}
+@keyframes fallback-orbit-reverse{from{transform:translate(-50%,-50%) rotateY(68deg) rotateZ(-18deg)}to{transform:translate(-50%,-50%) rotateY(68deg) rotateZ(-378deg)}}
+@keyframes fallback-core-pulse{0%,100%{transform:translate(-50%,-50%) scale(.98);box-shadow:0 0 14px rgba(95,222,255,.82),0 0 38px rgba(0,183,237,.48),0 0 78px rgba(0,115,190,.25),inset -9px -12px 22px rgba(0,5,19,.6)}50%{transform:translate(-50%,-52%) scale(1.04);box-shadow:0 0 20px rgba(95,222,255,1),0 0 52px rgba(0,183,237,.7),0 0 95px rgba(0,115,190,.36),inset -9px -12px 22px rgba(0,5,19,.6)}}
+@keyframes fallback-particle-pulse{0%,100%{opacity:.25;transform:scale(.65)}50%{opacity:1;transform:scale(1.25)}}
+@media(max-width:650px){
+  .reactor-fallback{width:188px;height:172px;top:43%}
+  .fallback-orbit{width:170px;height:88px}
+  .fallback-orbit-two{width:152px;height:82px}
+  .fallback-orbit-three{width:130px;height:70px}
+  .fallback-core{width:74px;height:74px}
+  .fallback-core b{font-size:28px}
+  .fallback-platform{width:148px}
+}
+@media(prefers-reduced-motion:reduce){
+  .fallback-orbit-two,.fallback-orbit-three,.fallback-core,.fallback-particle{animation:none!important}
+  .assistant-stage.canvas-ready .reactor-fallback{transition:none}
+}
