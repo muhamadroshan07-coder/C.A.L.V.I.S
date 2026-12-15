@@ -61,3 +61,9 @@ The Pages workflow publishes `github-pages-site/` from the `main` branch when th
 The canonical AI function source is `supabase/functions/calvis-ai/index.ts`. Changes to that file do not automatically deploy the backend. After a function update, run the existing **Deploy THURSDAY AI gateway** workflow in the THURSDAY repository. That workflow checks out this repository and deploys the C.A.L.V.I.S. function to the dedicated THURSDAY Supabase project using existing secrets; this project work does not modify THURSDAY's application files.
 
 The image and datetime additions in the function source require that deployment step before they are live.
+
+## Optional coding-agent safety integration
+
+An optional Jev-based permission hook for Claude Code, Codex CLI, Cursor and OpenCode is available on the `feat/agent-cookbook-upgrade` branch. It keeps the agents' permission prompts enabled, applies deterministic command filtering first, and leaves unknown or consequential commands on manual approval. Setup and limitations: [Agent Cookbook Upgrade](docs/AGENT_COOKBOOK_UPGRADE.md).
+
+This local hook is separate from the public website and requires a local Bun installation plus an OpenRouter API key for Jev Decisions requests. It is not active until configured on the local machine.
