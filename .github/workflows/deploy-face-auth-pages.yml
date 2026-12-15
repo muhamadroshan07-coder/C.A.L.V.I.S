@@ -24,6 +24,9 @@ jobs:
       - name: Validate website and AI function
         run: |
           node --check github-pages-site/app.js
+          node --check browser-companion/sidepanel.js
+          node -e "JSON.parse(require('fs').readFileSync('browser-companion/manifest.json', 'utf8'))"
+          test -s browser-companion/sidepanel.html
           test -s github-pages-site/index.html
           test -s github-pages-site/styles.css
           test -s github-pages-site/favicon.svg
@@ -43,7 +46,9 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: github-pages-site
-          name: github-pages
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.run_id }}-${{ github.run_attempt }}
           retention-days: 1
       - name: Publish website
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
