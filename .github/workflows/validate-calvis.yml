@@ -1,0 +1,41 @@
+name: Validate C.A.L.V.I.S.
+on:
+  push:
+    branches:
+      - main
+      - "feat/**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check browser workspace JavaScript syntax
+        run: node --check github-pages-site/app.js
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Compile local agent runtime
+        run: python -m py_compile agent-runtime/server.py
+      - name: Run local agent unit tests
+        working-directory: agent-runtime
+        run: python -m unittest discover -s tests -v
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Edge Function
+        run: deno check --no-lock supabase/functions/calvis-ai/index.ts
