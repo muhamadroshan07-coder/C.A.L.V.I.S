@@ -20,12 +20,6 @@
   <div class="nav-active"><span>✳</span> Assistant <i></i></div>
   <div class="history-head"><span>RECENT</span><button id="clearHistory">Clear</button></div>
   <div class="history" id="history"></div>
-  <section class="sidebar-telemetry" aria-label="Live system connections">
-    <div class="section-label">LIVE SYSTEMS</div>
-    <div class="side-system-row"><span class="side-system-dot checking" id="sideAiDot"></span><span>AI GATEWAY</span><b id="sideAiStatus">CHECKING</b></div>
-    <div class="side-system-row"><span class="side-system-dot checking" id="sideVoiceDot"></span><span>VOICE ENGINE</span><b id="sideVoiceStatus">CHECKING</b></div>
-    <div class="side-system-row"><span class="side-system-dot checking" id="sideAgentDot"></span><span>LOCAL AGENT</span><b id="sideAgentStatus">CHECKING</b></div>
-  </section>
   <div class="sidebar-bottom"><div class="guest-card"><span class="guest-mark">⌁</span><div><b>Guest workspace</b><small>Saved on this device</small></div><i></i></div><div class="sidebar-foot">NO ACCOUNT REQUIRED <span>FREE</span></div></div>
 </aside>
 <main class="main">
@@ -37,7 +31,7 @@
       <b id="pageTitle" class="sr-only">Assistant</b>
     </div>
     <div class="top-right">
-      <div class="clock-display"><b id="hudClock">00:00:00</b><small id="hudDate">-- --- ----</small></div>
+      <div class="clock-display"><b id="hudClock">SYNCING</b><small id="hudDate">LOCAL TIME</small></div>
       <span class="status" id="status"><i></i><span>Checking free AI…</span></span>
       <button class="top-action" id="skillsToggle" title="Open saved skills">Skills</button>
       <button class="top-action" id="personalToggle" title="Open your private diary, calendar and mood notes">Personal</button>
@@ -107,6 +101,17 @@
   <section class="content">
     <section class="assistant-stage" id="assistantStage" data-state="idle" aria-label="C.A.L.V.I.S. holographic reactor display">
       <div class="scene-heading"><span>HOLOGRAPHIC REACTOR <i>/</i> 3D FIELD</span><span class="scene-live"><i></i> SYSTEM ONLINE</span></div>
+      <div class="reactor-fallback" aria-hidden="true">
+        <span class="fallback-orbit fallback-orbit-one"></span>
+        <span class="fallback-orbit fallback-orbit-two"></span>
+        <span class="fallback-orbit fallback-orbit-three"></span>
+        <span class="fallback-light-column"></span>
+        <span class="fallback-core"><i></i><b>C</b></span>
+        <span class="fallback-platform"></span>
+        <span class="fallback-particle fallback-particle-one"></span>
+        <span class="fallback-particle fallback-particle-two"></span>
+        <span class="fallback-particle fallback-particle-three"></span>
+      </div>
       <canvas class="reactor-canvas" id="reactorCanvas" aria-hidden="true"></canvas>
       <button class="reactor-control" id="orbControl" type="button" aria-label="Start voice input" title="Tap the reactor to speak to C.A.L.V.I.S."></button>
       <div class="scene-readout scene-readout-left"><small>ENGINE</small><b id="sceneEngine">FREE ROUTE</b><small>PROTOCOL</small><b>CALVIS / 01</b></div>
@@ -160,7 +165,7 @@
       <button class="holo-command" id="rightAgents" type="button"><span>⌘</span> AGENT LAB <i>↗</i></button>
       <button class="holo-command" id="rightSkills" type="button"><span>✧</span> SAVED SKILLS <i>↗</i></button>
     </section>
-    <div class="right-hud-foot"><span>MARK LVIII INSPIRED HUD</span><span>SECURE SESSION</span></div>
+    <div class="right-hud-foot"><span>C.A.L.V.I.S. CORE</span><span>PRIVATE SESSION</span></div>
   </aside>
   <footer class="composer-wrap">
     <div class="file-chip" id="fileChip" hidden></div>
