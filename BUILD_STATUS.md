@@ -1,19 +1,43 @@
 # Build and validation status
 
-**Package stage:** integration starter / alpha.
+**Package stage:** browser workspace feature upgrade / alpha.
 
-Validated in the build environment:
-- Python syntax parsing for the C.A.L.V.I.S. model-discovery helper and patched Python integration files.
-- TOML configuration parsing.
-- Shell syntax for setup, start, health-check and Finder launcher scripts.
-- Presence of the three upstream source trees and their retained licence/notice files.
-- Branding values and the rebranded app manifest.
+## Implemented in source
 
-Not validated here:
-- Installing dependencies from package registries.
-- Running the three services together.
-- Vite production build.
-- Runtime compatibility with the user's local FreeLLMAPI endpoint/model.
-- End-to-end chart generation, voice, or computer control.
+- Public no-login chat workspace with Assistant, Study, Coding and Research modes.
+- Browser-local conversation history, export and copy.
+- Text/code/CSV/JSON attachments.
+- Push-to-talk speech recognition (browser-dependent) and speech-synthesis playback.
+- Cancel current generation with an AbortController.
+- Up to 12 locally saved reusable prompt skills.
+- Optional Chrome Manifest V3 companion with user-selected tabs, per-site permission prompts and a five-source batch limit.
+- YouTube page text capture, including a visible transcript panel or player captions when available.
+- Bounded PNG/JPEG/WebP multimodal request path.
+- OpenRouter datetime server tool configured for Asia/Kolkata.
+- Updated architecture, feature matrix, deployment and security documentation.
 
-See `docs/FEATURE_MATRIX.md` for capability-by-capability status.
+## Checks completed in the code-edit environment
+
+- JavaScript syntax checks passed for the public app.js and Chrome companion sidepanel.js.
+- Chrome companion manifest.json parsed successfully as JSON.
+- Static source checks confirmed image message payload validation, voice hooks, saved skills, request cancellation, selected-tab flow and transcript selectors.
+- No changes were made to the THURSDAY repository.
+- No changes were made to FORECASTRA's Supabase project.
+
+## Deployment status that must be checked
+
+- GitHub Pages deploys automatically when github-pages-site/ or its workflow changes. Inspect the latest Pages Actions run before calling the site update live.
+- The updated Edge Function source is committed in this repository but still needs deployment through the existing THURSDAY Deploy THURSDAY AI gateway workflow. Until that workflow succeeds, image understanding and datetime support in the backend must be considered staged, not live.
+- The Chrome companion is not in the Chrome Web Store. It requires local Load unpacked installation from browser-companion/.
+
+## Not end-to-end validated
+
+- The public website could not be visually exercised in a real browser in this build session.
+- Browser permission prompts and extension execution must be checked in the target Chrome profile.
+- Voice capabilities depend on browser/platform SpeechRecognition and SpeechSynthesis support.
+- Image compatibility depends on the particular free model selected for each OpenRouter request.
+- Edge Function runtime deployment and an actual image/date request must be verified after deployment.
+- Installing OpenJarvis/Open WebUI dependencies, starting all services, and testing local tools on the Intel Mac remain outstanding.
+- Full duplex live voice, local Mac file access, shell/code execution, screen/desktop automation, RAG, multi-agent execution, cloud history sync, external app connectors and automatic web search are not part of this build.
+
+See docs/FEATURE_MATRIX.md, docs/FEATURE_AUDIT_2026-12-15.md, and docs/SECURITY.md for capability and safety details.
