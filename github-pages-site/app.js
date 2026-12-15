@@ -129,28 +129,28 @@
   }
   function personalQueryAnswer(query) {
     const q = query.toLowerCase();
-    if (/\\b(calendar|schedule|appointment|meeting|reminder|plans for today)\\b/.test(q)) {
+    if (/\b(calendar|schedule|appointment|meeting|reminder|plans for today)\b/.test(q)) {
       const today = localDateValue();
       const items = personal.events.filter(item => String(item.when).slice(0,10) === today).sort((a,b) => String(a.when).localeCompare(String(b.when)));
       if (!items.length) return "I checked your local calendar. You have no reminders saved for today.";
       return "Here is your local schedule for today:\n" + items.map(item => new Date(item.when).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}) + " — " + item.title + (item.notes ? " (" + item.notes + ")" : "")).join("\n");
     }
-    if (/\\b(diary|journal|latest note|old notes)\\b/.test(q)) {
+    if (/\b(diary|journal|latest note|old notes)\b/.test(q)) {
       const items = personal.diary.slice().sort((a,b) => String(b.date).localeCompare(String(a.date))).slice(0,3);
       if (!items.length) return "Your local diary is empty. You can add an entry in Personal.";
       return "Here are your three most recent diary entries:\n" + items.map(item => "[" + formatDate(item.date) + "] " + item.text).join("\n\n");
     }
-    if (/\\b(mood|feeling|feelings|how am i feeling)\\b/.test(q)) {
+    if (/\b(mood|feeling|feelings|how am i feeling)\b/.test(q)) {
       const item = personal.moods.slice().sort((a,b) => b.at - a.at)[0];
       return item ? "Your latest self-reported mood check-in was " + item.mood.toLowerCase() + (item.note ? ". Your note was: " + item.note : ".") : "You have not saved a mood check-in yet. I will not guess how you feel. You can record it in Personal.";
     }
     return "";
   }
   function scheduleWakeRestart() {
-    if (!wakeEnabled || wakeProcessing || document.hidden || !recognition) return;
+    if (!wakeEnabled || wakeProcessing || busy || document.hidden || !recognition) return;
     clearTimeout(wakeRestartTimer);
     wakeRestartTimer = setTimeout(() => {
-      if (!wakeEnabled || wakeProcessing || document.hidden || listening) return;
+      if (!wakeEnabled || wakeProcessing || busy || document.hidden || listening) return;
       try { recognition.continuous = true; recognition.lang = $("speechLanguage").value || "en-IN"; recognition.start(); }
       catch { /* Recognition may still be transitioning; onend will try again. */ }
     }, 700);
@@ -158,7 +158,7 @@
   function handleWakeTranscript(transcript) {
     const match = transcript.match(/hey[ ,]+thursday/i);
     if (!match) return false;
-    const command = transcript.slice(match.index + match[0].length).replace(/^[,\\s.!?]+/, "").trim();
+    const command = transcript.slice(match.index + match[0].length).replace(/^[,\s.!?]+/, "").trim();
     wakeProcessing = true;
     if (listening && recognition) { try { recognition.stop(); } catch {} }
     const simpleWake = !command || /^(please )?(wake up|wake|greet me|wake up and greet me)[.! ]*$/i.test(command);
@@ -350,7 +350,7 @@
       chat.messages.push(message); drawMessage(message,true);
     } finally {
       delete user.imageData;
-      requestController=null; save(); setBusy(false); $("input").focus();
+      requestController=null; save(); setBusy(false); $("input").focus(); if(wakeEnabled)scheduleWakeRestart();
     }
   }
   function attach(file) {
