@@ -584,6 +584,7 @@
     };
     recognition.onend=()=>{
       listening=false;$("voice").classList.remove("listening");$("voice").textContent="🎙 Voice";$("voice").title="Push to talk";
+      setOrbState(wakeEnabled ? (wakeProcessing ? "speaking" : "wake") : (busy ? "thinking" : "idle"));
       if(wakeEnabled)scheduleWakeRestart();
     };
   }
