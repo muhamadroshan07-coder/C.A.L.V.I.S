@@ -21,27 +21,279 @@
   let personal = readPersonal();
 
   const ORB_STATES = {
-    idle: { label: "READY", detail: "Your personal intelligence · Tap the orb to speak", action: "Start voice input" },
+    idle: { label: "READY", detail: "Personal intelligence standing by · Tap the reactor to speak", action: "Start voice input" },
     wake: { label: "WAKE PHRASE ACTIVE", detail: "Listening for “Hey Thursday, wake up”", action: "Turn off voice listening" },
-    listening: { label: "LISTENING", detail: "I'm listening · Speak naturally", action: "Stop voice input" },
-    thinking: { label: "THINKING", detail: "Connecting ideas and preparing a response", action: "Voice input is unavailable while thinking" },
+    listening: { label: "LISTENING", detail: "Voice input active · Speak naturally", action: "Stop voice input" },
+    thinking: { label: "THINKING", detail: "Processing the request and preparing a response", action: "Voice input is unavailable while thinking" },
     speaking: { label: "SPEAKING", detail: "C.A.L.V.I.S. is responding out loud", action: "Stop voice playback" }
   };
 
   function setOrbState(state) {
-    const scene = $("orbScene");
-    if (!scene) return;
+    const stage = $("assistantStage");
+    if (!stage) return;
     const current = ORB_STATES[state] ? state : "idle";
     const copy = ORB_STATES[current];
-    scene.dataset.state = current;
+    stage.dataset.state = current;
     $("orbStatusLabel").textContent = copy.label;
     $("orbStatusMeta").textContent = copy.detail;
     $("orbControl").setAttribute("aria-label", copy.action);
     $("orbControl").title = copy.action;
+    const header = $("headerState");
+    if (header) {
+      header.dataset.state = current;
+      header.lastElementChild.textContent = copy.label;
+    }
   }
 
   function setChatView(isChat) {
     $("assistantStage").classList.toggle("compact", Boolean(isChat));
+  }
+
+  function updateHudClock() {
+    const now = new Date();
+    $("hudClock").textContent = now.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
+    $("hudDate").textContent = now.toLocaleDateString([], {weekday:"short",day:"2-digit",month:"short",year:"numeric"}).toUpperCase();
+  }
+
+  function setHudConnection(kind, label, state) {
+    const map = {
+      ai: ["sideAiStatus","sideAiDot","rightAiStatus","rightAiDot"],
+      voice: ["sideVoiceStatus","sideVoiceDot","rightVoiceStatus","rightVoiceDot"],
+      agent: ["sideAgentStatus","sideAgentDot","rightAgentStatus","rightAgentDot"]
+    };
+    const ids = map[kind];
+    if (!ids) return;
+    [ids[0],ids[2]].forEach(id => { if ($(id)) $(id).textContent = label; });
+    [ids[1],ids[3]].forEach(id => {
+      if (!$ (id)) return;
+      $(id).classList.remove("online","offline","checking");
+      $(id).classList.add(state || "checking");
+    });
+  }
+
+  function syncHudReadouts() {
+    const mode = ($("mode")?.value || "assistant").toUpperCase();
+    $("rightMode").textContent = mode;
+    $("sceneMode").textContent = mode;
+    $("rightConversations").textContent = String(chats.length);
+    $("rightSkills").textContent = skills.length + " / 12";
+    $("sceneSession").textContent = "LOCAL";
+    $("sceneEngine").textContent = $("status")?.classList.contains("online") ? "FREE ROUTE" : "CHECKING";
+  }
+
+  function appendHudLog(label, detail) {
+    const root = $("hudActivity");
+    if (!root) return;
+    const entry = document.createElement("div"); entry.className = "comm-entry";
+    const dot = document.createElement("i");
+    const copy = document.createElement("span");
+    const title = document.createElement("b"); title.textContent = String(label || "EVENT").toUpperCase().slice(0,34);
+    const body = document.createElement("small"); body.textContent = String(detail || "").replace(/\s+/g," ").slice(0,110);
+    const time = document.createElement("time"); time.textContent = new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+    copy.append(title,body); entry.append(dot,copy,time); root.prepend(entry);
+    while (root.children.length > 6) root.lastElementChild.remove();
+  }
+
+  function initReactorRenderer() {
+    const canvas = $("reactorCanvas");
+    if (!canvas || !canvas.getContext) return;
+    const ctx = canvas.getContext("2d", {alpha:true});
+    if (!ctx) return;
+    const TAU = Math.PI * 2;
+    const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const motes = Array.from({length:22},(_,i)=>({
+      radius:1.18 + ((i*17)%37)/100,
+      phase:(i*2.3999632297)%TAU,
+      height:-.55 + ((i*13)%100)/100*1.1,
+      speed:.22 + ((i*7)%70)/100
+    }));
+    let width=1,height=1,dpr=1,spin=0,lastFrame=0,frame=0;
+
+    function resize() {
+      const rect=canvas.getBoundingClientRect();
+      width=Math.max(1,rect.width); height=Math.max(1,rect.height);
+      dpr=Math.min(1.5,window.devicePixelRatio||1);
+      canvas.width=Math.max(1,Math.round(width*dpr));
+      canvas.height=Math.max(1,Math.round(height*dpr));
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      if(reducedMotion) draw(0);
+    }
+    function rgba(hex,alpha) {
+      const value=String(hex||"#00d4ff").replace("#","");
+      const n=parseInt(value.length===3?value.split("").map(ch=>ch+ch).join(""):value,16);
+      return "rgba("+((n>>16)&255)+","+((n>>8)&255)+","+(n&255)+","+Math.max(0,Math.min(1,alpha))+")";
+    }
+    function rotatePoint(x,y,z,ry,rx,rz) {
+      let xx=x*Math.cos(ry)+z*Math.sin(ry), zz=-x*Math.sin(ry)+z*Math.cos(ry);
+      let yy=y*Math.cos(rx)-zz*Math.sin(rx), z2=y*Math.sin(rx)+zz*Math.cos(rx);
+      let x2=xx*Math.cos(rz)-yy*Math.sin(rz), y2=xx*Math.sin(rz)+yy*Math.cos(rz);
+      return [x2,y2,z2];
+    }
+    function project(point,cx,cy,scale) {
+      const pitch=.30, y=point[1]*Math.cos(pitch)-point[2]*Math.sin(pitch);
+      const z=point[1]*Math.sin(pitch)+point[2]*Math.cos(pitch);
+      const perspective=4.2/(4.2-z);
+      return {x:cx+point[0]*perspective*scale,y:cy-y*perspective*scale,z};
+    }
+    function ringPoints(radius,baseY,ry,rx,rz,cx,cy,scale) {
+      const pts=[];
+      for(let i=0;i<72;i++){
+        const a=i/72*TAU;
+        const raw=baseY===null?[Math.cos(a)*radius,0,Math.sin(a)*radius]:[Math.cos(a)*radius,baseY,Math.sin(a)*radius];
+        const p=baseY===null?rotatePoint(raw[0],raw[1],raw[2],ry,rx,rz):raw;
+        pts.push(project(p,cx,cy,scale));
+      }
+      return pts;
+    }
+    function strokeDepth(points,color,frontAlpha,backAlpha,lineWidth) {
+      for(const front of [false,true]){
+        ctx.beginPath();
+        let started=false;
+        for(let i=0;i<points.length;i++){
+          const a=points[i],b=points[(i+1)%points.length];
+          const isFront=(a.z+b.z)*.5>=0;
+          if(isFront!==front){started=false;continue;}
+          if(!started){ctx.moveTo(a.x,a.y);started=true;}
+          ctx.lineTo(b.x,b.y);
+        }
+        ctx.strokeStyle=rgba(color,front?frontAlpha:backAlpha);
+        ctx.lineWidth=lineWidth;
+        ctx.lineCap="round";
+        ctx.stroke();
+      }
+    }
+    function draw(now) {
+      const dt=lastFrame?Math.min(.05,(now-lastFrame)/1000):0; lastFrame=now;
+      const state=$("assistantStage").dataset.state||"idle";
+      if(!reducedMotion) spin+=dt*(state==="thinking"?1.5:state==="speaking"?1.15:state==="listening"||state==="wake"?.88:.34);
+      const palette=state==="listening"||state==="wake"
+        ? {main:"#00ff88",accent:"#00d4ff",white:"#e5fff4"}
+        : state==="thinking" ? {main:"#9b91ff",accent:"#5fcfff",white:"#f0edff"}
+        : state==="speaking" ? {main:"#00d4ff",accent:"#ffb547",white:"#fff4dc"}
+        : {main:"#00d4ff",accent:"#31b8e6",white:"#d8f8ff"};
+      ctx.clearRect(0,0,width,height);
+      const cx=width*.5,cy=height*.365,scale=Math.min(width*.185,height*.365);
+      const sr=scale*.46,floorY=-1.02,active=state==="listening"||state==="wake"||state==="speaking";
+      const pulse=active?.5+.5*Math.sin(now*.006):.15+.08*Math.sin(now*.0015);
+
+      // Ground grid, corner rulers and a soft reactor bloom.
+      ctx.fillStyle=ctx.createRadialGradient(cx,cy,2,cx,cy,Math.max(width,height)*.66);
+      ctx.fillStyle.addColorStop?.(0,rgba(palette.main,.105));
+      const bloom=ctx.createRadialGradient(cx,cy,2,cx,cy,Math.max(width,height)*.66);
+      bloom.addColorStop(0,rgba(palette.main,.12)); bloom.addColorStop(.46,rgba(palette.main,.035)); bloom.addColorStop(1,"rgba(0,6,10,0)");
+      ctx.fillStyle=bloom; ctx.fillRect(0,0,width,height);
+      ctx.strokeStyle=rgba(palette.main,.033);ctx.lineWidth=1;
+      for(let x=(cx%32);x<width;x+=32){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,height);ctx.stroke();}
+      for(let y=(cy%32);y<height;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(width,y);ctx.stroke();}
+      const vignette=ctx.createRadialGradient(cx,cy,Math.min(width,height)*.15,cx,cy,Math.max(width,height)*.72);
+      vignette.addColorStop(0,"rgba(0,6,10,0)");vignette.addColorStop(.72,"rgba(0,6,10,.08)");vignette.addColorStop(1,"rgba(0,6,10,.68)");
+      ctx.fillStyle=vignette;ctx.fillRect(0,0,width,height);
+      ctx.strokeStyle=rgba(palette.main,.11);ctx.setLineDash([2,7]);
+      [1.35,1.67,2.05].forEach(f=>{ctx.beginPath();ctx.ellipse(cx,cy,scale*f,scale*f*.47,0,0,TAU);ctx.stroke();});
+      ctx.setLineDash([]);
+
+      // Projector deck and the light column feeding the holographic sphere.
+      const floor=project([0,floorY,0],cx,cy,scale);
+      const deckGlow=ctx.createRadialGradient(floor.x,floor.y,2,floor.x,floor.y,scale*1.45);
+      deckGlow.addColorStop(0,rgba(palette.main,.20));deckGlow.addColorStop(.42,rgba(palette.main,.065));deckGlow.addColorStop(1,rgba(palette.main,0));
+      ctx.fillStyle=deckGlow;ctx.beginPath();ctx.ellipse(floor.x,floor.y,scale*1.45,scale*.33,0,0,TAU);ctx.fill();
+      const beamW=scale*.31,beam=ctx.createLinearGradient(cx-beamW,0,cx+beamW,0);
+      beam.addColorStop(0,rgba(palette.main,0));beam.addColorStop(.5,rgba(palette.main,.13+.17*pulse));beam.addColorStop(1,rgba(palette.main,0));
+      ctx.fillStyle=beam;ctx.fillRect(cx-beamW,cy+sr*.5,beamW*2,Math.max(0,floor.y-cy-sr*.3));
+      [1.2,1.02,.74,.46].forEach((rr,i)=>{
+        const pts=ringPoints(rr,floorY,0,0,0,cx,cy,scale);
+        strokeDepth(pts,palette.main,.48-i*.07,.18-i*.025,1.15);
+      });
+
+      // Two tilted gyroscope rings and the equatorial orbit.
+      const gyros=[
+        {r:.90,ry:spin*.9,rx:Math.PI/2-Math.PI/9,rz:1.12,col:palette.accent,a:.80,w:1.65},
+        {r:.78,ry:-spin*1.25,rx:Math.PI/2-Math.PI/5,rz:-.35,col:palette.main,a:.62,w:1.3},
+        {r:1.08,ry:0,rx:0,rz:0,col:palette.main,a:.42,w:1.05}
+      ];
+      const gyroPoints=gyros.map(g=>ringPoints(g.r,null,g.ry,g.rx,g.rz,cx,cy,scale));
+
+      // Wireframe sphere: latitudes and rotating meridians have depth ordering.
+      const sphereLines=[];
+      [-58,-30,0,30,58].forEach(deg=>{
+        const lat=deg*Math.PI/180,pts=[];
+        for(let i=0;i<48;i++){
+          const a=i/48*TAU;
+          const p=rotatePoint(Math.cos(a)*Math.cos(lat)*.46,Math.sin(lat)*.46,Math.sin(a)*Math.cos(lat)*.46,spin*.6,0,0);
+          pts.push(project(p,cx,cy,scale));
+        }
+        sphereLines.push(pts);
+      });
+      const meridians=[];
+      for(let k=0;k<6;k++){
+        const lon=k*Math.PI/6,pts=[];
+        for(let i=0;i<48;i++){
+          const a=i/48*TAU;
+          const p=rotatePoint(Math.cos(a)*Math.cos(lon)*.46,Math.sin(a)*.46,Math.cos(a)*Math.sin(lon)*.46,spin*.6,0,0);
+          pts.push(project(p,cx,cy,scale));
+        }
+        meridians.push(pts);
+      }
+      gyroPoints.forEach((pts,i)=>strokeDepth(pts,gyros[i].col,gyros[i].a*.2,gyros[i].a*.12,gyros[i].w+2.2));
+      sphereLines.forEach(pts=>strokeDepth(pts,palette.main,.18,.055,.9));
+      meridians.forEach(pts=>strokeDepth(pts,palette.main,.18,.055,.85));
+
+      // Holographic globe shell and its bright inner heart.
+      const shell=ctx.createRadialGradient(cx-sr*.38,cy-sr*.42,sr*.03,cx,cy,sr*1.08);
+      shell.addColorStop(0,rgba(palette.white,.54+.15*pulse));shell.addColorStop(.18,rgba(palette.main,.43));
+      shell.addColorStop(.68,rgba(palette.main,.12));shell.addColorStop(1,rgba(palette.main,.025));
+      ctx.fillStyle=shell;ctx.beginPath();ctx.arc(cx,cy,sr,0,TAU);ctx.fill();
+      ctx.strokeStyle=rgba(palette.main,.7);ctx.lineWidth=1.25;ctx.beginPath();ctx.arc(cx,cy,sr,0,TAU);ctx.stroke();
+      const heart=ctx.createRadialGradient(cx,cy,1,cx,cy,sr*(.35+.12*pulse));
+      heart.addColorStop(0,rgba(palette.white,.86));heart.addColorStop(.25,rgba(palette.accent,.62));heart.addColorStop(1,rgba(palette.main,0));
+      ctx.fillStyle=heart;ctx.beginPath();ctx.arc(cx,cy,sr*.55,0,TAU);ctx.fill();
+      sphereLines.forEach(pts=>strokeDepth(pts,palette.main,.53,.13,1.05));
+      meridians.forEach(pts=>strokeDepth(pts,palette.main,.49,.13,1.0));
+      gyroPoints.forEach((pts,i)=>strokeDepth(pts,gyros[i].col,gyros[i].a,gyros[i].a*.48,gyros[i].w));
+
+      // Orbit tracers and suspended motes.
+      const orbit=gyroPoints[2];
+      for(let k=0;k<3;k++){
+        const point=orbit[(Math.floor(k*24+spin*7)%72+72)%72];
+        const glow=ctx.createRadialGradient(point.x,point.y,0,point.x,point.y,8);
+        glow.addColorStop(0,rgba(palette.white,.85));glow.addColorStop(.28,rgba(palette.accent,.55));glow.addColorStop(1,rgba(palette.accent,0));
+        ctx.fillStyle=glow;ctx.beginPath();ctx.arc(point.x,point.y,8,0,TAU);ctx.fill();
+      }
+      motes.forEach(m=>{
+        const a=m.phase+spin*m.speed;
+        const p=project([Math.cos(a)*m.radius,m.height,Math.sin(a)*m.radius],cx,cy,scale);
+        const alpha=.20+.34*Math.max(0,p.z)+.12*(.5+.5*Math.sin(spin*2+m.phase));
+        ctx.fillStyle=rgba(palette.main,alpha);ctx.beginPath();ctx.arc(p.x,p.y,1.0+Math.max(0,p.z)*.9,0,TAU);ctx.fill();
+      });
+
+      // Thin signal bars around the projector rim; activity follows assistant state.
+      for(let i=0;i<64;i++){
+        const a=i/64*TAU+spin*.25;
+        const wob=.5+.5*Math.sin(a*5+spin*6)*Math.cos(a*3-spin*2.3);
+        const h=.025+(active?.18*(.25+.75*wob)*(.55+.45*pulse):.012);
+        const base=project([Math.cos(a)*1.2,floorY,Math.sin(a)*1.2],cx,cy,scale);
+        const tip=project([Math.cos(a)*1.2,floorY+h,Math.sin(a)*1.2],cx,cy,scale);
+        ctx.strokeStyle=rgba(active?palette.accent:palette.main,base.z>=0?.63:.22);
+        ctx.lineWidth=active?1.35:1;ctx.beginPath();ctx.moveTo(base.x,base.y);ctx.lineTo(tip.x,tip.y);ctx.stroke();
+      }
+      // Edge rulers and corner registration marks.
+      ctx.strokeStyle=rgba(palette.main,.20);ctx.lineWidth=1;
+      for(let y=height*.22;y<height*.82;y+=9){
+        const n=Math.round(y/9)%5===0?7:3;
+        ctx.beginPath();ctx.moveTo(2,y);ctx.lineTo(2+n,y);ctx.moveTo(width-2,y);ctx.lineTo(width-2-n,y);ctx.stroke();
+      }
+      const corner=12;
+      [[8,24,1,1],[width-8,24,-1,1],[8,height-18,1,-1],[width-8,height-18,-1,-1]].forEach(([x,y,sx,sy])=>{
+        ctx.beginPath();ctx.moveTo(x,y+sy*corner);ctx.lineTo(x,y);ctx.lineTo(x+sx*corner,y);ctx.stroke();
+      });
+      if(!reducedMotion) frame=requestAnimationFrame(draw);
+    }
+    function start(){resize();if(!reducedMotion&&!frame)frame=requestAnimationFrame(draw);else if(reducedMotion)draw(0);}
+    function stop(){if(frame){cancelAnimationFrame(frame);frame=0;}lastFrame=0;}
+    window.addEventListener("resize",resize);
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();else start();});
+    if(typeof ResizeObserver!=="undefined"){const observer=new ResizeObserver(resize);observer.observe(canvas);}
+    start();
   }
 
   function readChats() {
@@ -260,9 +512,11 @@
         ? "Local runtime online · " + result.knowledgeIndex
         : "Runtime online · OpenRouter key missing";
       status.classList.toggle("offline", !result.providerConfigured);
+      setHudConnection("agent",result.providerConfigured?"ONLINE":"KEY MISSING",result.providerConfigured?"online":"offline");
     } catch {
       status.textContent = "Local runtime offline";
       status.classList.add("offline");
+      setHudConnection("agent","OFFLINE","offline");
     }
   }
   async function runAgentWorkflow() {
@@ -333,6 +587,7 @@
     $("reviewCode").addEventListener("click", reviewSubmittedCode);
     $("indexKnowledge").addEventListener("click", indexKnowledgeDocument);
     $("searchKnowledge").addEventListener("click", searchKnowledgeIndex);
+    refreshAgentStatus();
   }
 
   function setupPersonalContext() {
@@ -418,6 +673,7 @@
       const button=document.createElement("button"); button.type="button"; button.className=chat.id===activeId?"active":""; button.textContent=chat.title||"Conversation";
       button.addEventListener("click",()=>openChat(chat.id)); root.append(button);
     });
+    syncHudReadouts();
   }
   function openChat(id) {
     activeId=id; fileText=null; $("fileChip").hidden=true; $("welcome").hidden=true; $("chat").hidden=false; setChatView(true); renderMessages(); closeMenuMobile();
@@ -462,7 +718,13 @@
       const response=await fetch(API,{method:"GET",cache:"no-store"}); const result=await response.json();
       if (!response.ok||result.ok!==true||result.providerConfigured!==true) throw new Error("not ready");
       $("status").classList.add("online"); $("status").classList.remove("offline"); $("status").lastElementChild.textContent="Free AI connected";
-    } catch { $("status").classList.remove("online"); $("status").classList.add("offline"); $("status").lastElementChild.textContent="AI unavailable"; }
+      setHudConnection("ai","CONNECTED","online"); syncHudReadouts();
+      appendHudLog("SYSTEM","AI gateway connection established.");
+    } catch {
+      $("status").classList.remove("online"); $("status").classList.add("offline"); $("status").lastElementChild.textContent="AI unavailable";
+      setHudConnection("ai","UNAVAILABLE","offline"); syncHudReadouts();
+      appendHudLog("SYSTEM","AI gateway is currently unavailable.");
+    }
   }
   async function callAI(chat, signal) {
     const payload={mode:$("mode").value,messages:(chat.messages||[]).slice(-10).map((item)=>({role:item.role,content:item.imageData?[{type:"text",text:item.text||"Please describe this image."},{type:"image_url",image_url:{url:item.imageData}}]:item.text}))};
@@ -485,6 +747,7 @@
     const user={id:makeId(),role:"user",text:content,at:Date.now()};
     if(attachment&&attachment.dataUrl) user.imageData=attachment.dataUrl;
     chat.messages.push(user);
+    appendHudLog("COMMAND",typed || ("Attachment · "+attachment.name));
     if(chat.title==="New conversation") chat.title=(typed||"Attached file").slice(0,44);
     chat.updated=Date.now(); $("input").value=""; $("input").style.height="auto"; fileText=null; $("fileChip").hidden=true;
     $("welcome").hidden=true; $("chat").hidden=false; setChatView(true); $("pageTitle").textContent=chat.title; drawMessage(user,true); save();
@@ -492,10 +755,11 @@
     try {
       const answer=await callAI(chat,requestController.signal);
       const assistant={id:makeId(),role:"assistant",text:answer,at:Date.now()}; chat.messages.push(assistant); chat.updated=Date.now(); drawMessage(assistant,true);
+      appendHudLog("RESPONSE",answer);
     } catch(error) {
       const stopped=error&&error.name==="AbortError";
       const message={id:makeId(),role:"assistant",text:stopped?"Response stopped.":(error instanceof Error?error.message:"Something went wrong. Please try again."),at:Date.now()};
-      chat.messages.push(message); drawMessage(message,true);
+      chat.messages.push(message); drawMessage(message,true); appendHudLog("SYSTEM",message.text);
     } finally {
       delete user.imageData;
       requestController=null; save(); setBusy(false); $("input").focus(); if(wakeEnabled)scheduleWakeRestart();
@@ -566,7 +830,8 @@
   }
   function setupVoice() {
     const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-    if(!SpeechRecognition){$("voice").disabled=true;$("voice").title="Voice input is not supported in this browser";return;}
+    if(!SpeechRecognition){$("voice").disabled=true;$("voice").title="Voice input is not supported in this browser";setHudConnection("voice","UNAVAILABLE","offline");return;}
+    setHudConnection("voice","READY","online");
     recognition=new SpeechRecognition();recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=1;
     recognition.onstart=()=>{listening=true;setOrbState(wakeEnabled?"wake":"listening");$("voice").classList.add("listening");$("voice").textContent=wakeEnabled?"● Wake listening":"● Listening";};
     recognition.onresult=(event)=>{
@@ -612,6 +877,10 @@
 
   $("newChat").addEventListener("click",newChat);$("clearHistory").addEventListener("click",clearHistory);$("wakeWord").addEventListener("click",toggleWakeWord);
   $("orbControl").addEventListener("click",()=>{if(busy){toast("C.A.L.V.I.S. is thinking. Use Stop response to cancel.");return;}toggleVoice();});
+  $("rightPersonal").addEventListener("click",()=>$("personalToggle").click());
+  $("rightAgents").addEventListener("click",()=>$("agentToggle").click());
+  $("rightSkills").addEventListener("click",()=>$("skillsToggle").click());
+  $("mode").addEventListener("change",syncHudReadouts);
   $("send").addEventListener("click",()=>{if(busy)stopGeneration();else send();});
   $("input").addEventListener("input",()=>{$("input").style.height="auto";$("input").style.height=Math.min($("input").scrollHeight,140)+"px";});
   $("input").addEventListener("keydown",(event)=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();if(!busy)send();}});
@@ -628,5 +897,5 @@
   });
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&wakeEnabled&&listening){try{recognition.stop();}catch{}}else if(!document.hidden&&wakeEnabled)scheduleWakeRestart();});
   window.addEventListener("beforeunload",()=>{wakeEnabled=false;clearTimeout(wakeRestartTimer);stopSpeech();});
-  renderHistory();renderSkills();setupVoice();setupPersonalContext();setupAgentPanel();newChat();importBrowserContext();checkStatus();
+  renderHistory();renderSkills();setupVoice();setupPersonalContext();setupAgentPanel();initReactorRenderer();updateHudClock();setInterval(updateHudClock,1000);syncHudReadouts();newChat();importBrowserContext();checkStatus();
 })();
