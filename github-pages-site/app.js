@@ -20,6 +20,30 @@
   let wakeRestartTimer = 0;
   let personal = readPersonal();
 
+  const ORB_STATES = {
+    idle: { label: "READY", detail: "Your personal intelligence · Tap the orb to speak", action: "Start voice input" },
+    wake: { label: "WAKE PHRASE ACTIVE", detail: "Listening for “Hey Thursday, wake up”", action: "Turn off voice listening" },
+    listening: { label: "LISTENING", detail: "I'm listening · Speak naturally", action: "Stop voice input" },
+    thinking: { label: "THINKING", detail: "Connecting ideas and preparing a response", action: "Voice input is unavailable while thinking" },
+    speaking: { label: "SPEAKING", detail: "C.A.L.V.I.S. is responding out loud", action: "Stop voice playback" }
+  };
+
+  function setOrbState(state) {
+    const scene = $("orbScene");
+    if (!scene) return;
+    const current = ORB_STATES[state] ? state : "idle";
+    const copy = ORB_STATES[current];
+    scene.dataset.state = current;
+    $("orbStatusLabel").textContent = copy.label;
+    $("orbStatusMeta").textContent = copy.detail;
+    $("orbControl").setAttribute("aria-label", copy.action);
+    $("orbControl").title = copy.action;
+  }
+
+  function setChatView(isChat) {
+    $("assistantStage").classList.toggle("compact", Boolean(isChat));
+  }
+
   function readChats() {
     try { const value = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(value) ? value.slice(0, 20) : []; }
     catch { return []; }
@@ -189,12 +213,12 @@
       wakeEnabled = false; wakeProcessing = false; clearTimeout(wakeRestartTimer);
       $("wakeWord").classList.remove("listening"); $("wakeWord").textContent = "◉ Wake phrase";
       if (listening) { try { recognition.stop(); } catch {} }
-      toast("Wake phrase turned off.");
+      setOrbState("idle"); toast("Wake phrase turned off.");
       return;
     }
     wakeEnabled = true; wakeProcessing = false;
     $("wakeWord").classList.add("listening"); $("wakeWord").textContent = "● Wake on";
-    toast("Wake phrase enabled. Say: Hey Thursday, wake up.");
+    setOrbState("wake"); toast("Wake phrase enabled. Say: Hey Thursday, wake up.");
     scheduleWakeRestart();
   }
 
@@ -378,6 +402,7 @@
     activeId = null; fileText = null;
     $("fileChip").hidden = true; $("input").value = ""; $("input").style.height = "auto";
     $("welcome").hidden = false; $("chat").hidden = true; $("messages").replaceChildren(); $("typing").hidden = true;
+    setChatView(false); setOrbState(wakeEnabled ? "wake" : "idle");
     $("pageTitle").textContent = "Assistant"; renderHistory(); $("input").focus(); closeMenuMobile();
   }
   function ensureChat() {
@@ -395,7 +420,7 @@
     });
   }
   function openChat(id) {
-    activeId=id; fileText=null; $("fileChip").hidden=true; $("welcome").hidden=true; $("chat").hidden=false; renderMessages(); closeMenuMobile();
+    activeId=id; fileText=null; $("fileChip").hidden=true; $("welcome").hidden=true; $("chat").hidden=false; setChatView(true); renderMessages(); closeMenuMobile();
   }
   function renderMessages() {
     const chat=active(); $("messages").replaceChildren(); if (!chat) return;
@@ -425,6 +450,7 @@
   function setBusy(value) {
     busy=value; $("typing").hidden=!value; $("send").textContent=value?"■":"↑";
     $("send").title=value?"Stop response":"Send message"; $("send").setAttribute("aria-label",value?"Stop response":"Send message");
+    setOrbState(value ? "thinking" : (wakeEnabled ? "wake" : "idle"));
     $("messages").scrollTop=$("messages").scrollHeight;
   }
   function stopGeneration() {
@@ -461,7 +487,7 @@
     chat.messages.push(user);
     if(chat.title==="New conversation") chat.title=(typed||"Attached file").slice(0,44);
     chat.updated=Date.now(); $("input").value=""; $("input").style.height="auto"; fileText=null; $("fileChip").hidden=true;
-    $("welcome").hidden=true; $("chat").hidden=false; $("pageTitle").textContent=chat.title; drawMessage(user,true); save();
+    $("welcome").hidden=true; $("chat").hidden=false; setChatView(true); $("pageTitle").textContent=chat.title; drawMessage(user,true); save();
     setBusy(true); requestController=new AbortController();
     try {
       const answer=await callAI(chat,requestController.signal);
@@ -528,18 +554,21 @@
     if("speechSynthesis" in window) window.speechSynthesis.cancel();
   }
   function speakText(text, onEnd) {
-    if(!("speechSynthesis" in window)){toast("Speech playback is not available in this browser.");if(onEnd)onEnd();return;}
+    if(!("speechSynthesis" in window)){toast("Speech playback is not available in this browser.");if(onEnd)onEnd();else setOrbState(wakeEnabled?"wake":"idle");return;}
     stopSpeech();const utterance=new SpeechSynthesisUtterance(text.slice(0,12000));
     utterance.lang=$("speechLanguage").value||"en-IN";utterance.rate=1;
-    utterance.onend=()=>{if(onEnd)onEnd();};
-    utterance.onerror=()=>{if(onEnd)onEnd();};
+    let finished=false;
+    const finish=()=>{if(finished)return;finished=true;if(onEnd)onEnd();else setOrbState(wakeEnabled?"wake":"idle");};
+    utterance.onstart=()=>setOrbState("speaking");
+    utterance.onend=finish;
+    utterance.onerror=finish;
     window.speechSynthesis.speak(utterance);
   }
   function setupVoice() {
     const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
     if(!SpeechRecognition){$("voice").disabled=true;$("voice").title="Voice input is not supported in this browser";return;}
     recognition=new SpeechRecognition();recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=1;
-    recognition.onstart=()=>{listening=true;$("voice").classList.add("listening");$("voice").textContent=wakeEnabled?"● Wake listening":"● Listening";};
+    recognition.onstart=()=>{listening=true;setOrbState(wakeEnabled?"wake":"listening");$("voice").classList.add("listening");$("voice").textContent=wakeEnabled?"● Wake listening":"● Listening";};
     recognition.onresult=(event)=>{
       let finalText="";let interim="";
       for(let i=event.resultIndex;i<event.results.length;i++){const part=event.results[i][0].transcript;if(event.results[i].isFinal)finalText+=part;else interim+=part;}
@@ -581,6 +610,7 @@
   function closeMenuMobile(){if(window.matchMedia("(max-width:650px)").matches)$("sidebar").classList.remove("open");}
 
   $("newChat").addEventListener("click",newChat);$("clearHistory").addEventListener("click",clearHistory);$("wakeWord").addEventListener("click",toggleWakeWord);
+  $("orbControl").addEventListener("click",()=>{if(busy){toast("C.A.L.V.I.S. is thinking. Use Stop response to cancel.");return;}toggleVoice();});
   $("send").addEventListener("click",()=>{if(busy)stopGeneration();else send();});
   $("input").addEventListener("input",()=>{$("input").style.height="auto";$("input").style.height=Math.min($("input").scrollHeight,140)+"px";});
   $("input").addEventListener("keydown",(event)=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();if(!busy)send();}});
