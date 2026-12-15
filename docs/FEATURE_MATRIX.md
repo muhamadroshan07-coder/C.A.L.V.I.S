@@ -13,7 +13,7 @@ This matrix distinguishes features wired into the current public no-login worksp
 | Spoken responses | Browser SpeechSynthesis | Implemented where available |
 | Interrupt response | AbortController cancels the active browser request | Implemented; cannot undo a request already processed upstream |
 | Text and code files | TXT, Markdown, CSV, JSON, JS, TS, Python, HTML, CSS, SQL and log attachments | Implemented with size limits |
-| Image understanding | PNG/JPEG/WebP input; multimodal message validation in Edge Function | Source wired; requires updated Edge Function deployment and a free routed model with vision |
+| Image understanding | Multimodal Edge Function parser is staged in source | Not active; upload control is disabled until the dedicated Edge Function can be deployed and verified |
 | Current date/time | OpenRouter datetime server tool configured for Asia/Kolkata | Source wired; requires updated Edge Function deployment |
 | Browser side panel | Chrome Manifest V3 extension under `browser-companion/` | Implemented in source; manual unpacked installation required |
 | Multi-tab research context | User chooses up to five tabs; per-origin permission; page text is sent to chat | Implemented in extension; browser permission and tab content can vary |
