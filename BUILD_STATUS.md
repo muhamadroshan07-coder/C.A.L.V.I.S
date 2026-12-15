@@ -26,8 +26,8 @@
 
 ## Deployment status that must be checked
 
-- GitHub Pages deploys automatically when github-pages-site/ or its workflow changes. Inspect the latest Pages Actions run before calling the site update live.
-- The updated Edge Function source is committed in this repository but still needs deployment through the existing THURSDAY Deploy THURSDAY AI gateway workflow. Until that workflow succeeds, image understanding and datetime support in the backend must be considered staged, not live.
+- GitHub Pages deployment succeeded in run #12 (commit ae772721ebdd94e253c30364f930811d5b201a55). Both validation and publish jobs passed: https://github.com/muhamadroshan07-coder/C.A.L.V.I.S/actions/runs/49532828403.
+- The updated Edge Function source is committed here, but the Supabase connector denied access to the THURSDAY project during verification. No backend redeployment was attempted. Image understanding and datetime support must be considered staged, not live.
 - The Chrome companion is not in the Chrome Web Store. It requires local Load unpacked installation from browser-companion/.
 
 ## Not end-to-end validated
