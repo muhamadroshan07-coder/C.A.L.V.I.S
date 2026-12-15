@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "C.A.L.V.I.S. Browser Companion",
+  "version": "1.0.0",
+  "description": "Bring the current webpage or visible YouTube transcript into your C.A.L.V.I.S. workspace.",
+  "permissions": ["activeTab", "scripting", "sidePanel"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Open C.A.L.V.I.S. Browser Companion" },
+  "side_panel": { "default_path": "sidepanel.html" }
+}
