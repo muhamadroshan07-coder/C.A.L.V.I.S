@@ -67,3 +67,9 @@ The image and datetime additions in the function source require that deployment 
 An optional Jev-based permission hook for Claude Code, Codex CLI, Cursor and OpenCode is available on the `feat/agent-cookbook-upgrade` branch. It keeps the agents' permission prompts enabled, applies deterministic command filtering first, and leaves unknown or consequential commands on manual approval. Setup and limitations: [Agent Cookbook Upgrade](docs/AGENT_COOKBOOK_UPGRADE.md).
 
 This local hook is separate from the public website and requires a local Bun installation plus an OpenRouter API key for Jev Decisions requests. It is not active until configured on the local machine.
+
+## Personal context and local agent lab
+
+The public workspace includes an opt-in "Hey Thursday" wake phrase and a browser-local Personal panel for diary entries, calendar reminders and self-reported mood check-ins. These records remain in this browser and are not sent to AI unless the user explicitly inserts them into a message. The wake phrase requires a supported browser, microphone permission and an open/visible tab.
+
+The optional local agent runtime is documented in [Local Agent Runtime](docs/LOCAL_AGENT_RUNTIME.md). It provides bounded planner/specialist/reviewer workflows, read-only code review and SQLite FTS5 knowledge retrieval. It binds to loopback and does not run shell commands, read arbitrary local files or modify source files.
