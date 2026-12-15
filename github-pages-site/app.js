@@ -125,11 +125,18 @@
     if (diaryToday) message += " You have " + diaryToday + (diaryToday === 1 ? " diary entry" : " diary entries") + " saved for today.";
     else message += " Your diary is ready whenever you want to add a note.";
     if (latestMood) message += " Your last self-reported mood check-in was " + latestMood.mood.toLowerCase() + ".";
+    if (chats.some(chat => (chat.messages || []).some(item => item.role === "user"))) message += " Your recent conversation history is saved on this device too.";
     message += " How are you feeling today?";
     return message;
   }
   function personalQueryAnswer(query) {
     const q = query.toLowerCase();
+    if (/\b(previous conversation|old chat|last chat|what did we discuss|what were we working on|what did we do last time)\b/.test(q)) {
+      const prior = chats.slice().sort((a,b) => b.updated - a.updated).find(chat => (chat.messages || []).some(item => item.role === "user"));
+      if (!prior) return "There is no previous conversation saved in this browser yet.";
+      const recent = (prior.messages || []).filter(item => item.role === "user").slice(-2);
+      return "Your most recent conversation was titled: " + (prior.title || "Conversation") + ". Here is what you asked about:\n" + recent.map(item => item.text.slice(0,600)).join("\n\n");
+    }
     if (/\b(calendar|schedule|appointment|meeting|reminder|plans for today)\b/.test(q)) {
       const today = localDateValue();
       const items = personal.events.filter(item => String(item.when).slice(0,10) === today).sort((a,b) => String(a.when).localeCompare(String(b.when)));
