@@ -103,18 +103,23 @@ This hook only evaluates shell permission requests. It does not grant the agent 
 
 | Capability | Status in C.A.L.V.I.S. |
 |---|---|
-| Jev command permission hooks | Added as an optional local integration; not installed automatically |
-| Deterministic risk filtering | Added |
-| Multi-model routing | Public Edge Function remains on openrouter/free; specialist routing is follow-up |
-| Automatic code review | OpenJarvis source retained; end-to-end workflow not wired |
-| Long-horizon multi-agent orchestration | Not yet wired |
-| Loop/stuck-agent detection | Not yet wired |
-| RAG and indexed document memory | Existing local SQLite memory config remains; retrieval/indexing pipeline is follow-up |
-| Image/audio/video generation | Not enabled by this change; provider/model availability and costs vary |
+| Jev command permission hooks | Added for Claude Code, Codex CLI, Cursor and OpenCode as an optional local integration; requires local configuration and Jev API billing |
+| Deterministic risk filtering | Added; only an allowlist of low-impact read/test commands is eligible for Jev review; unknown and consequential commands remain manual |
+| Multi-model specialist routing | Hosted Assistant/Study/Coding/Research modes and local Planner/Researcher/Coder/Reviewer roles support server-side model IDs; default is openrouter/free with free-route fallback |
+| Multi-agent workflow | Added bounded Planner → Specialist → Reviewer flow; at most three model calls and no autonomous shell/file actions |
+| Automatic code review | Added local read-only endpoint for code explicitly submitted by the user; it does not execute tests or edit files |
+| RAG and indexed document memory | Added local SQLite FTS5 chunk indexing and retrieval; lexical retrieval, not vector embeddings |
+| Loop/stuck-agent detection | Added repeated-output fingerprint check plus a fixed three-call maximum |
+| Personal diary/calendar/mood | Added browser-local diary entries, local reminders and self-reported mood check-ins; no Google/Apple account connection or automatic emotion inference |
+| “Hey Thursday” wake phrase | Added as an opt-in browser speech-recognition mode; requires mic permission, supported browser, active tab and user action to arm |
+| Image/audio/video generation | Not enabled by this change; provider/model availability and cost vary |
 
+## What this does not do
+
+The browser workspace cannot execute shell commands, access arbitrary Mac files, click websites or control the desktop. The local Agent Lab receives only text/code explicitly submitted by the user. The reviewer returns advice and does not auto-apply patches. The personal calendar is local-only; no Google/Apple Calendar OAuth integration or closed-browser notifications are included. Mood is self-reported and is not inferred from voice, face or writing.
 ## Validation checklist
 
-- [ ] Bun and TypeScript syntax check on the target Mac
+- [x] GitHub Actions checked browser JavaScript syntax, Python compilation/tests and Edge Function types for the validated commit\n- [ ] Bun hooks and microphone/wake phrase still need testing on the target Mac
 - [ ] Hook registration tested in the actual coding-agent client
 - [ ] Harmless command passes only when Jev clears the threshold
 - [ ] Git push, deploy, deletion, credential path and shell composition remain prompts
