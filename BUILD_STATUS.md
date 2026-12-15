@@ -12,7 +12,7 @@
 - Up to 12 locally saved reusable prompt skills.
 - Optional Chrome Manifest V3 companion with user-selected tabs, per-site permission prompts and a five-source batch limit.
 - YouTube page text capture, including a visible transcript panel or player captions when available.
-- Bounded PNG/JPEG/WebP multimodal request path.
+- Image-understanding Edge Function code staged; the public image-upload control is disabled until an authorized backend deployment is verified.
 - OpenRouter datetime server tool configured for Asia/Kolkata.
 - Updated architecture, feature matrix, deployment and security documentation.
 
@@ -35,7 +35,7 @@
 - The public website could not be visually exercised in a real browser in this build session.
 - Browser permission prompts and extension execution must be checked in the target Chrome profile.
 - Voice capabilities depend on browser/platform SpeechRecognition and SpeechSynthesis support.
-- Image compatibility depends on the particular free model selected for each OpenRouter request.
+- Image compatibility will depend on the free model selected for each OpenRouter request once server deployment is authorized.
 - Edge Function runtime deployment and an actual image/date request must be verified after deployment.
 - Installing OpenJarvis/Open WebUI dependencies, starting all services, and testing local tools on the Intel Mac remain outstanding.
 - Full duplex live voice, local Mac file access, shell/code execution, screen/desktop automation, RAG, multi-agent execution, cloud history sync, external app connectors and automatic web search are not part of this build.
