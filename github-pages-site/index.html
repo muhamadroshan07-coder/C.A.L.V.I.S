@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080d17">
 <meta name="description" content="C.A.L.V.I.S. — a no-login personal AI workspace with voice, reusable skills and browser context.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://uvggaaxpqispqfcwukmr.supabase.co; img-src 'self' data:; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://uvggaaxpqispqfcwukmr.supabase.co http://127.0.0.1:8765; img-src 'self' data:; base-uri 'self'; form-action 'self'">
 <title>C.A.L.V.I.S. — Personal AI</title>
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./styles.css">
@@ -23,7 +23,7 @@
   <div class="sidebar-bottom"><div class="guest-card"><span class="guest-mark">⌁</span><div><b>Guest workspace</b><small>Saved on this device</small></div><i></i></div><div class="sidebar-foot">NO ACCOUNT REQUIRED <span>FREE</span></div></div>
 </aside>
 <main class="main">
-  <header class="topbar"><div class="top-left"><button class="menu" id="openMenu" aria-label="Open menu">☰</button><span>Workspace</span><em>/</em><b id="pageTitle">Assistant</b></div><div class="top-right"><span class="status" id="status"><i></i><span>Checking free AI…</span></span><button class="top-action" id="skillsToggle" title="Open saved skills">Skills</button><button class="top-action" id="personalToggle" title="Open your private diary, calendar and mood notes">Personal</button><button class="export" id="export" title="Export conversation">↓</button></div></header>
+  <header class="topbar"><div class="top-left"><button class="menu" id="openMenu" aria-label="Open menu">☰</button><span>Workspace</span><em>/</em><b id="pageTitle">Assistant</b></div><div class="top-right"><span class="status" id="status"><i></i><span>Checking free AI…</span></span><button class="top-action" id="skillsToggle" title="Open saved skills">Skills</button><button class="top-action" id="personalToggle" title="Open your private diary, calendar and mood notes">Personal</button><button class="top-action" id="agentToggle" title="Open the local multi-agent workspace">Agents</button><button class="export" id="export" title="Export conversation">↓</button></div></header>
   <section class="skills-panel" id="skillsPanel" hidden>
     <div class="skills-heading"><div><b>Saved skills</b><small>Reusable instructions stored only in this browser.</small></div><button id="closeSkills" aria-label="Close skills">×</button></div>
     <div class="saved-skills" id="savedSkills"></div>
@@ -59,6 +59,29 @@
       <p class="personal-hint">Mood is recorded only when you choose an option. C.A.L.V.I.S. does not infer or diagnose feelings from your voice or writing.</p>
     </section>
     <div class="personal-footer"><button id="insertPersonalContext" type="button">Insert selected personal context into chat</button><button id="clearPersonal" type="button">Delete personal data</button></div>
+  </section>
+  <section class="agent-panel" id="agentPanel" hidden aria-label="Local agent workspace">
+    <div class="agent-heading"><div><b>Local Agent Lab</b><small>Planner → Specialist → Reviewer · local-only runtime · no shell execution</small></div><div class="agent-status" id="agentRuntimeStatus">Checking local runtime…</div><button id="closeAgent" aria-label="Close agent workspace">×</button></div>
+    <div class="agent-grid">
+      <div class="agent-field agent-wide"><label for="agentTask">Task</label><textarea id="agentTask" rows="2" maxlength="5000" placeholder="Describe what you want the agents to plan, analyze or help code…"></textarea></div>
+      <div class="agent-field"><label for="agentMode">Specialist</label><select id="agentMode"><option value="research">Research specialist</option><option value="coding">Coding specialist</option><option value="planning">Planning specialist</option></select></div>
+      <div class="agent-field"><label for="agentContext">Extra context (optional)</label><textarea id="agentContext" rows="2" maxlength="55000" placeholder="Paste only the project context you want to share…"></textarea></div>
+      <div class="agent-field agent-wide agent-actions"><button id="runAgent" type="button" class="agent-primary">Run 3-agent workflow</button><button id="reviewCode" type="button" class="agent-secondary">Review submitted code</button></div>
+      <div class="agent-field agent-wide"><label for="reviewCodePath">Code file name</label><input id="reviewCodePath" type="text" maxlength="180" value="pasted-code.txt"><label for="reviewCodeText">Code to review (read-only)</label><textarea id="reviewCodeText" rows="3" maxlength="55000" placeholder="Paste code here. The reviewer will not execute or modify it."></textarea></div>
+    </div>
+    <div id="agentOutput" class="agent-output" aria-live="polite">Start the local runtime on your Mac to use these features.</div>
+    <details class="knowledge-box">
+      <summary>Local knowledge index (SQLite FTS5)</summary>
+      <div class="agent-grid">
+        <div class="agent-field"><label for="knowledgeName">Document name</label><input id="knowledgeName" type="text" maxlength="180" placeholder="Project notes or research source"></div>
+        <div class="agent-field"><label for="knowledgeText">Document text</label><textarea id="knowledgeText" rows="3" maxlength="120000" placeholder="Paste text to index locally…"></textarea></div>
+        <div class="agent-field agent-wide agent-actions"><button id="indexKnowledge" type="button" class="agent-secondary">Index this document locally</button></div>
+        <div class="agent-field"><label for="knowledgeQuery">Search indexed notes</label><input id="knowledgeQuery" type="text" maxlength="1000" placeholder="Search your local knowledge"></div>
+        <div class="agent-field agent-actions"><button id="searchKnowledge" type="button" class="agent-secondary">Search index</button></div>
+      </div>
+      <div id="knowledgeOutput" class="agent-output"></div>
+    </details>
+    <p class="agent-privacy">Prompts and submitted code are sent to OpenRouter for model processing. The local index stays on this Mac. Never paste passwords, private keys or sensitive personal data.</p>
   </section>
   <section class="content">
     <div class="welcome" id="welcome">
