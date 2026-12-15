@@ -84,11 +84,33 @@
     <p class="agent-privacy">Prompts and submitted code are sent to OpenRouter for model processing. The local index stays on this Mac. Never paste passwords, private keys or sensitive personal data.</p>
   </section>
   <section class="content">
+    <section class="assistant-stage" id="assistantStage" aria-label="C.A.L.V.I.S. assistant status">
+      <div class="orb-scene" id="orbScene" data-state="idle">
+        <button class="orb-control" id="orbControl" type="button" aria-label="Start voice input" title="Tap to speak to C.A.L.V.I.S.">
+          <span class="orb-aura orb-aura-one"></span>
+          <span class="orb-aura orb-aura-two"></span>
+          <span class="orb-ring orb-ring-one"></span>
+          <span class="orb-ring orb-ring-two"></span>
+          <span class="orb-core">
+            <span class="orb-core-light"></span>
+            <span class="orb-emblem">C</span>
+          </span>
+          <span class="orb-spark orb-spark-one"></span>
+          <span class="orb-spark orb-spark-two"></span>
+          <span class="orb-spark orb-spark-three"></span>
+        </button>
+      </div>
+      <div class="orb-caption">
+        <div class="orb-wordmark">C.A.L.V.I.S.</div>
+        <div class="orb-status-line"><span class="orb-status-dot"></span><span id="orbStatusLabel">READY</span></div>
+        <p id="orbStatusMeta">Your personal intelligence · Tap the orb to speak</p>
+        <div class="orb-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </section>
     <div class="welcome" id="welcome">
-      <div class="orb"><span>C</span><i></i><b></b></div>
       <div class="eyebrow">YOUR ADAPTIVE AI WORKSPACE</div>
-      <h1>Think clearly.<br><span>Build brilliantly.</span></h1>
-      <p>A calm space to ask questions, explore ideas, learn, and create.<br>What shall we work on today?</p>
+      <h1>Your world.<br><span>One intelligence.</span></h1>
+      <p>Ask naturally. Explore deeply. Build confidently.<br>C.A.L.V.I.S. is ready when you are.</p>
       <div class="cards">
         <button data-prompt="Explain a difficult topic clearly, with a simple example."><i class="cyan">✧</i><b>Learn something</b><small>Clear explanations, one step at a time</small><em>↗</em></button>
         <button data-prompt="Help me plan and structure a project."><i class="purple">◈</i><b>Plan a project</b><small>Turn an idea into an actionable plan</small><em>↗</em></button>
