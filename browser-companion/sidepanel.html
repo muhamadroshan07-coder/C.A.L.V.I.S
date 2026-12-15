@@ -11,33 +11,34 @@
   <header>
     <div class="logo">C</div>
     <div><b>C.A.L.V.I.S.</b><small>BROWSER COMPANION</small></div>
-    <span class="pill">LOCAL TAB ACCESS</span>
+    <span class="pill">USER-SELECTED TABS</span>
   </header>
   <main>
     <section class="intro">
       <div class="eyebrow">YOUR BROWSER, WITH CONTEXT</div>
-      <h1>Bring this page<br><span>into your workspace.</span></h1>
-      <p>Read the page you choose, then review its content in C.A.L.V.I.S. before sending it to the AI.</p>
+      <h1>Research across tabs.<br><span>Think in one place.</span></h1>
+      <p>Choose tabs one by one. C.A.L.V.I.S. reads only after you press Add tab and approve that site's access.</p>
     </section>
     <section class="page-card">
-      <div class="card-top"><span class="dot"></span><b>Current tab</b><span id="pageState">Not read yet</span></div>
-      <div id="pageTitle" class="page-title">No page selected</div>
-      <div id="pageUrl" class="page-url">Click “Read this tab” to inspect the active page.</div>
-      <div class="preview" id="preview">Page text and visible YouTube transcript text will appear here.</div>
-      <button id="readPage" class="secondary">↻ Read this tab</button>
+      <div class="card-top"><span class="dot"></span><b>Selected sources</b><span id="pageState">0 / 5 tabs</span></div>
+      <select id="tabPicker" aria-label="Choose a browser tab"><option value="">Choose a tab…</option></select>
+      <div id="pageTitle" class="page-title">No pages selected</div>
+      <div id="pageUrl" class="page-url">Select an open tab above.</div>
+      <div class="preview" id="preview">Your selected page snippets and available YouTube transcript text appear here.</div>
+      <div class="tab-actions"><button id="readPage" class="secondary">＋ Add selected tab</button><button id="clearTabs" class="quiet" disabled>Clear</button></div>
     </section>
     <label for="mode">Workspace mode</label>
     <select id="mode">
       <option value="assistant">Assistant</option>
       <option value="study">Study</option>
-      <option value="research">Research</option>
+      <option value="research" selected>Research</option>
       <option value="coding">Coding</option>
     </select>
-    <label for="prompt">What should C.A.L.V.I.S. do with this page?</label>
-    <textarea id="prompt" rows="4">Summarize this page, explain its important points, and identify anything uncertain. For a video, use the transcript when it is available.</textarea>
+    <label for="prompt">What should C.A.L.V.I.S. do with these pages?</label>
+    <textarea id="prompt" rows="4">Compare these pages, summarize their most important points, identify disagreements, and separate sourced facts from assumptions. For YouTube, use the visible transcript when available.</textarea>
     <button id="sendContext" class="primary" disabled>Open in C.A.L.V.I.S. →</button>
-    <p class="privacy">Nothing is read until you click “Read this tab”. The extension requests temporary access to the active tab only. Review the imported text before sending it. Avoid private pages, account settings, passwords and sensitive documents.</p>
-    <p class="foot">Conversation history stays in your C.A.L.V.I.S. browser workspace.</p>
+    <p class="privacy">This extension does not read every tab automatically. You choose each tab and approve its site permission. Imported page text is untrusted reference material; review it before sending. Avoid private pages, account settings, passwords and sensitive documents.</p>
+    <p class="foot">No account or extra server is required for the browser companion.</p>
   </main>
   <div id="toast" role="status"></div>
 </body>
