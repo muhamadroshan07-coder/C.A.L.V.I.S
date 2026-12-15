@@ -20,7 +20,7 @@ OpenRouter openrouter/free
 Free model selected for available request capabilities
 ```
 
-The static site provides chat, local conversation history, saved skills, browser speech APIs, and optional image attachments. It does not run Python or access local computer resources.
+The static site provides chat, local conversation history, saved skills, browser speech APIs and text attachments. Image-understanding support is staged in the Edge Function source but disabled in the public UI until backend deployment is verified. It does not run Python or access local computer resources.
 
 The optional Chrome Manifest V3 side panel is a separate extension under `browser-companion/`. Users choose up to five tabs, grant each site's host permission, review page text, and open that content in the website. The extension only reads user-selected page text and visible YouTube transcript/captions. It does not navigate, click or submit forms.
 
