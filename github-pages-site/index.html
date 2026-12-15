@@ -20,10 +20,31 @@
   <div class="nav-active"><span>✳</span> Assistant <i></i></div>
   <div class="history-head"><span>RECENT</span><button id="clearHistory">Clear</button></div>
   <div class="history" id="history"></div>
+  <section class="sidebar-telemetry" aria-label="Live system connections">
+    <div class="section-label">LIVE SYSTEMS</div>
+    <div class="side-system-row"><span class="side-system-dot checking" id="sideAiDot"></span><span>AI GATEWAY</span><b id="sideAiStatus">CHECKING</b></div>
+    <div class="side-system-row"><span class="side-system-dot checking" id="sideVoiceDot"></span><span>VOICE ENGINE</span><b id="sideVoiceStatus">CHECKING</b></div>
+    <div class="side-system-row"><span class="side-system-dot checking" id="sideAgentDot"></span><span>LOCAL AGENT</span><b id="sideAgentStatus">CHECKING</b></div>
+  </section>
   <div class="sidebar-bottom"><div class="guest-card"><span class="guest-mark">⌁</span><div><b>Guest workspace</b><small>Saved on this device</small></div><i></i></div><div class="sidebar-foot">NO ACCOUNT REQUIRED <span>FREE</span></div></div>
 </aside>
 <main class="main">
-  <header class="topbar"><div class="top-left"><button class="menu" id="openMenu" aria-label="Open menu">☰</button><span>Workspace</span><em>/</em><b id="pageTitle">Assistant</b></div><div class="top-right"><span class="status" id="status"><i></i><span>Checking free AI…</span></span><button class="top-action" id="skillsToggle" title="Open saved skills">Skills</button><button class="top-action" id="personalToggle" title="Open your private diary, calendar and mood notes">Personal</button><button class="top-action" id="agentToggle" title="Open the local multi-agent workspace">Agents</button><button class="export" id="export" title="Export conversation">↓</button></div></header>
+  <header class="topbar">
+    <div class="top-left">
+      <button class="menu" id="openMenu" aria-label="Open menu">☰</button>
+      <div class="top-brand"><span class="top-mark">C</span><span><b>C.A.L.V.I.S.</b><small>PERSONAL AI SYSTEM</small></span></div>
+      <span class="header-state" id="headerState" data-state="idle"><i></i><span>READY</span></span>
+      <b id="pageTitle" class="sr-only">Assistant</b>
+    </div>
+    <div class="top-right">
+      <div class="clock-display"><b id="hudClock">00:00:00</b><small id="hudDate">-- --- ----</small></div>
+      <span class="status" id="status"><i></i><span>Checking free AI…</span></span>
+      <button class="top-action" id="skillsToggle" title="Open saved skills">Skills</button>
+      <button class="top-action" id="personalToggle" title="Open your private diary, calendar and mood notes">Personal</button>
+      <button class="top-action" id="agentToggle" title="Open the local multi-agent workspace">Agents</button>
+      <button class="export" id="export" title="Export conversation">↓</button>
+    </div>
+  </header>
   <section class="skills-panel" id="skillsPanel" hidden>
     <div class="skills-heading"><div><b>Saved skills</b><small>Reusable instructions stored only in this browser.</small></div><button id="closeSkills" aria-label="Close skills">×</button></div>
     <div class="saved-skills" id="savedSkills"></div>
@@ -84,26 +105,16 @@
     <p class="agent-privacy">Prompts and submitted code are sent to OpenRouter for model processing. The local index stays on this Mac. Never paste passwords, private keys or sensitive personal data.</p>
   </section>
   <section class="content">
-    <section class="assistant-stage" id="assistantStage" aria-label="C.A.L.V.I.S. assistant status">
-      <div class="orb-scene" id="orbScene" data-state="idle">
-        <button class="orb-control" id="orbControl" type="button" aria-label="Start voice input" title="Tap to speak to C.A.L.V.I.S.">
-          <span class="orb-aura orb-aura-one"></span>
-          <span class="orb-aura orb-aura-two"></span>
-          <span class="orb-ring orb-ring-one"></span>
-          <span class="orb-ring orb-ring-two"></span>
-          <span class="orb-core">
-            <span class="orb-core-light"></span>
-            <span class="orb-emblem">C</span>
-          </span>
-          <span class="orb-spark orb-spark-one"></span>
-          <span class="orb-spark orb-spark-two"></span>
-          <span class="orb-spark orb-spark-three"></span>
-        </button>
-      </div>
+    <section class="assistant-stage" id="assistantStage" data-state="idle" aria-label="C.A.L.V.I.S. holographic reactor display">
+      <div class="scene-heading"><span>HOLOGRAPHIC REACTOR <i>/</i> 3D FIELD</span><span class="scene-live"><i></i> SYSTEM ONLINE</span></div>
+      <canvas class="reactor-canvas" id="reactorCanvas" aria-hidden="true"></canvas>
+      <button class="reactor-control" id="orbControl" type="button" aria-label="Start voice input" title="Tap the reactor to speak to C.A.L.V.I.S."></button>
+      <div class="scene-readout scene-readout-left"><small>ENGINE</small><b id="sceneEngine">FREE ROUTE</b><small>PROTOCOL</small><b>CALVIS / 01</b></div>
+      <div class="scene-readout scene-readout-right"><small>MODE</small><b id="sceneMode">ASSISTANT</b><small>SESSION</small><b id="sceneSession">LOCAL</b></div>
       <div class="orb-caption">
         <div class="orb-wordmark">C.A.L.V.I.S.</div>
         <div class="orb-status-line"><span class="orb-status-dot"></span><span id="orbStatusLabel">READY</span></div>
-        <p id="orbStatusMeta">Your personal intelligence · Tap the orb to speak</p>
+        <p id="orbStatusMeta">Your personal intelligence · Tap the reactor to speak</p>
         <div class="orb-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       </div>
     </section>
@@ -121,6 +132,36 @@
     </div>
     <div class="chat" id="chat" hidden><div class="messages" id="messages"></div><div class="typing" id="typing" hidden><span class="avatar">C</span><div><i></i><i></i><i></i><small>C.A.L.V.I.S. is thinking · press ■ to stop</small></div></div></div>
   </section>
+  <aside class="right-hud" id="rightHud" aria-label="System diagnostics and communications">
+    <section class="holo-card">
+      <div class="holo-card-head"><b>SYSTEMS</b><span>LIVE</span></div>
+      <div class="right-system-row"><span class="side-system-dot checking" id="rightAiDot"></span><span><small>AI GATEWAY</small><b id="rightAiStatus">CHECKING</b></span></div>
+      <div class="right-system-row"><span class="side-system-dot checking" id="rightVoiceDot"></span><span><small>VOICE ENGINE</small><b id="rightVoiceStatus">CHECKING</b></span></div>
+      <div class="right-system-row"><span class="side-system-dot checking" id="rightAgentDot"></span><span><small>LOCAL AGENT</small><b id="rightAgentStatus">CHECKING</b></span></div>
+    </section>
+    <section class="holo-card session-card">
+      <div class="holo-card-head"><b>SESSION</b><span>OVERVIEW</span></div>
+      <div class="readout-grid">
+        <div><small>ACTIVE MODE</small><b id="rightMode">ASSISTANT</b></div>
+        <div><small>CONVERSATIONS</small><b id="rightConversations">0</b></div>
+        <div><small>SAVED SKILLS</small><b id="rightSkills">0 / 12</b></div>
+        <div><small>STORAGE</small><b id="rightStorage">BROWSER</b></div>
+      </div>
+    </section>
+    <section class="holo-card comm-card">
+      <div class="holo-card-head"><b>COMMUNICATIONS</b><span>LOG</span></div>
+      <div class="comm-log" id="hudActivity" aria-live="polite">
+        <div class="comm-entry"><i></i><span><b>SYSTEM READY</b><small>Awaiting your first command</small></span><time>--:--</time></div>
+      </div>
+    </section>
+    <section class="holo-card command-card">
+      <div class="holo-card-head"><b>COMMAND</b><span>QUICK ACCESS</span></div>
+      <button class="holo-command" id="rightPersonal" type="button"><span>◈</span> PERSONAL CONTEXT <i>↗</i></button>
+      <button class="holo-command" id="rightAgents" type="button"><span>⌘</span> AGENT LAB <i>↗</i></button>
+      <button class="holo-command" id="rightSkills" type="button"><span>✧</span> SAVED SKILLS <i>↗</i></button>
+    </section>
+    <div class="right-hud-foot"><span>MARK LVIII INSPIRED HUD</span><span>SECURE SESSION</span></div>
+  </aside>
   <footer class="composer-wrap">
     <div class="file-chip" id="fileChip" hidden></div>
     <div class="composer">
