@@ -23,11 +23,42 @@
   <div class="sidebar-bottom"><div class="guest-card"><span class="guest-mark">⌁</span><div><b>Guest workspace</b><small>Saved on this device</small></div><i></i></div><div class="sidebar-foot">NO ACCOUNT REQUIRED <span>FREE</span></div></div>
 </aside>
 <main class="main">
-  <header class="topbar"><div class="top-left"><button class="menu" id="openMenu" aria-label="Open menu">☰</button><span>Workspace</span><em>/</em><b id="pageTitle">Assistant</b></div><div class="top-right"><span class="status" id="status"><i></i><span>Checking free AI…</span></span><button class="top-action" id="skillsToggle" title="Open saved skills">Skills</button><button class="export" id="export" title="Export conversation">↓</button></div></header>
+  <header class="topbar"><div class="top-left"><button class="menu" id="openMenu" aria-label="Open menu">☰</button><span>Workspace</span><em>/</em><b id="pageTitle">Assistant</b></div><div class="top-right"><span class="status" id="status"><i></i><span>Checking free AI…</span></span><button class="top-action" id="skillsToggle" title="Open saved skills">Skills</button><button class="top-action" id="personalToggle" title="Open your private diary, calendar and mood notes">Personal</button><button class="export" id="export" title="Export conversation">↓</button></div></header>
   <section class="skills-panel" id="skillsPanel" hidden>
     <div class="skills-heading"><div><b>Saved skills</b><small>Reusable instructions stored only in this browser.</small></div><button id="closeSkills" aria-label="Close skills">×</button></div>
     <div class="saved-skills" id="savedSkills"></div>
     <div class="skills-empty" id="skillsEmpty">No saved skills yet. Add a prompt with “Save skill” below.</div>
+  </section>
+  <section class="personal-panel" id="personalPanel" hidden aria-label="Personal context">
+    <div class="personal-heading"><div><b>Personal context</b><small>Diary, calendar and mood notes stay in this browser. They are not shared with AI unless you choose to insert them.</small></div><button id="closePersonal" aria-label="Close personal context">×</button></div>
+    <div class="personal-tabs" role="tablist" aria-label="Personal context sections">
+      <button class="personal-tab active" type="button" data-personal-tab="diary" aria-selected="true">Diary</button>
+      <button class="personal-tab" type="button" data-personal-tab="calendar" aria-selected="false">Calendar</button>
+      <button class="personal-tab" type="button" data-personal-tab="mood" aria-selected="false">Mood check-in</button>
+    </div>
+    <section class="personal-view" id="personalDiary" aria-label="Diary">
+      <label for="diaryDate">Entry date</label><input id="diaryDate" type="date">
+      <label for="diaryText">What would you like to remember?</label><textarea id="diaryText" rows="3" maxlength="4000" placeholder="Write a private note or reflection…"></textarea>
+      <button id="saveDiary" class="personal-save" type="button">Save diary entry</button>
+      <div class="personal-list-title">Recent diary entries</div><div id="diaryList" class="personal-list"></div>
+    </section>
+    <section class="personal-view" id="personalCalendar" hidden aria-label="Calendar">
+      <label for="calendarTitle">Event or reminder</label><input id="calendarTitle" type="text" maxlength="120" placeholder="e.g. Science project review">
+      <label for="calendarWhen">Date and time</label><input id="calendarWhen" type="datetime-local">
+      <label for="calendarNotes">Notes (optional)</label><input id="calendarNotes" type="text" maxlength="500" placeholder="Place, preparation or details">
+      <button id="saveCalendar" class="personal-save" type="button">Add calendar reminder</button>
+      <div class="personal-list-title">Upcoming reminders</div><div id="calendarList" class="personal-list"></div>
+      <p class="personal-hint">These are local reminders shown when C.A.L.V.I.S. is open or when you use the wake phrase. This is not connected to Google Calendar or Apple Calendar and cannot notify you while the browser is closed.</p>
+    </section>
+    <section class="personal-view" id="personalMood" hidden aria-label="Mood check-in">
+      <label for="moodValue">How are you feeling right now?</label>
+      <select id="moodValue"><option value="Good">Good</option><option value="Calm">Calm</option><option value="Excited">Excited</option><option value="Okay">Okay</option><option value="Tired">Tired</option><option value="Stressed">Stressed</option><option value="Low">Low</option><option value="Unsure">Not sure</option></select>
+      <label for="moodNote">Anything you want to add? (optional)</label><input id="moodNote" type="text" maxlength="500" placeholder="A short note in your own words">
+      <button id="saveMood" class="personal-save" type="button">Save mood check-in</button>
+      <div class="personal-list-title">Recent check-ins</div><div id="moodList" class="personal-list"></div>
+      <p class="personal-hint">Mood is recorded only when you choose an option. C.A.L.V.I.S. does not infer or diagnose feelings from your voice or writing.</p>
+    </section>
+    <div class="personal-footer"><button id="insertPersonalContext" type="button">Insert selected personal context into chat</button><button id="clearPersonal" type="button">Delete personal data</button></div>
   </section>
   <section class="content">
     <div class="welcome" id="welcome">
@@ -41,7 +72,7 @@
         <button data-prompt="Help me review this code and suggest improvements."><i class="blue">{ }</i><b>Build with code</b><small>Understand, debug, and create</small><em>↗</em></button>
         <button data-prompt="Research this subject. Separate verified facts from assumptions and cite reliable sources when sources are provided."><i class="amber">⌕</i><b>Explore a subject</b><small>Reason carefully and compare ideas</small><em>↗</em></button>
       </div>
-      <div class="welcome-note">◇ No sign-in · Free AI route · History stays in this browser</div>
+      <div class="welcome-note">◇ No sign-in · Free AI route · Diary, calendar and mood stay on this device</div>
     </div>
     <div class="chat" id="chat" hidden><div class="messages" id="messages"></div><div class="typing" id="typing" hidden><span class="avatar">C</span><div><i></i><i></i><i></i><small>C.A.L.V.I.S. is thinking · press ■ to stop</small></div></div></div>
   </section>
@@ -55,10 +86,10 @@
       <button id="send" class="send" aria-label="Send message" title="Send message">↑</button>
     </div>
     <div class="composer-tools">
-      <div class="tool-actions"><button id="voice" class="tool-button" type="button" title="Push to talk">🎙 Voice</button><button id="saveSkill" class="tool-button" type="button" title="Save the current prompt as a reusable skill">☆ Save skill</button><select id="speechLanguage" aria-label="Voice language" title="Voice language"><option value="en-IN">English (India)</option><option value="ta-IN">தமிழ்</option><option value="hi-IN">हिन्दी</option><option value="en-US">English (US)</option></select></div>
+      <div class="tool-actions"><button id="voice" class="tool-button" type="button" title="Push to talk">🎙 Voice</button><button id="wakeWord" class="tool-button" type="button" title="Arm microphone for the phrase Hey Thursday, wake up">◉ Wake phrase</button><button id="saveSkill" class="tool-button" type="button" title="Save the current prompt as a reusable skill">☆ Save skill</button><select id="speechLanguage" aria-label="Voice language" title="Voice language"><option value="en-IN">English (India)</option><option value="ta-IN">தமிழ்</option><option value="hi-IN">हिन्दी</option><option value="en-US">English (US)</option></select></div>
       <span class="tool-note">Enter to send · Shift + Enter for a new line</span>
     </div>
-    <div class="composer-foot"><span>Browser voice · local skills · import current tab with the Chrome companion</span><span><i></i> Free model route · limits apply</span></div>
+    <div class="composer-foot"><span>Say “Hey Thursday, wake up” while Wake phrase is enabled · local personal context</span><span><i></i> Free model route · limits apply</span></div>
     <div class="privacy">Do not share passwords, private keys or sensitive information. Attached text and imported page content are sent to the AI provider.</div>
   </footer>
 </main>
