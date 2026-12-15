@@ -23,7 +23,7 @@ Messages and attachments, including images and page text imported by the optiona
 
 ## Current public browser features
 
-Chat modes, local history, copy/export, text/code/data files, browser voice input and speech playback, response cancellation, locally saved prompt skills, optional selected-tab Chrome companion, visible YouTube captions/transcript import, and image attachments.
+Chat modes, local history, copy/export, text/code/data files, browser voice input and speech playback, response cancellation, locally saved prompt skills, optional selected-tab Chrome companion and visible YouTube captions/transcript import. Image upload is disabled until the updated Edge Function is deployed.
 
 The Edge Function source now supports a single bounded image input and configures OpenRouter's Asia/Kolkata datetime server tool. These two backend features are not live until the updated function is deployed.
 
