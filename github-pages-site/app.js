@@ -141,22 +141,22 @@
   }
   function attach(file) {
     if(!file)return;
-    const isImage=/\.(png|jpe?g|webp)$/i.test(file.name);
     const isText=/\.(txt|md|csv|json|js|ts|py|html|css|sql|log)$/i.test(file.name);
-    if(!isImage&&!isText){toast("Attach text, code, CSV, JSON or PNG/JPEG/WebP images.");return;}
-    if(file.size>(isImage?600000:500000)){toast(isImage?"Keep images below 600 KB.":"Keep text attachments below 500 KB.");return;}
+    if(!isText){toast("This version supports text, code, CSV and JSON files. Image support is staged for a later server update.");return;}
+    if(file.size>500000){toast("Keep text attachments below 500 KB.");return;}
     const reader=new FileReader();
     reader.onload=()=>{
-      fileText=isImage?{name:file.name,dataUrl:String(reader.result||"")}:{name:file.name,text:String(reader.result||"").slice(0,14000)};
+      fileText={name:file.name,text:String(reader.result||"").slice(0,14000)};
       $("fileChip").replaceChildren();
-      const label=document.createElement("span"); label.textContent=(isImage?"▧ ":"▤ ")+file.name;
+      const label=document.createElement("span"); label.textContent="▤ "+file.name;
       const remove=document.createElement("button"); remove.textContent="Remove"; remove.type="button";
       remove.addEventListener("click",()=>{fileText=null;$("fileChip").hidden=true;});
       $("fileChip").append(label,remove); $("fileChip").hidden=false;
     };
     reader.onerror=()=>toast("Could not read this file.");
-    if(isImage) reader.readAsDataURL(file); else reader.readAsText(file);
+    reader.readAsText(file);
   }
+
   function exportChat() {
     const chat=active(); if(!chat||!chat.messages.length){toast("There is no conversation to export yet.");return;}
     const content=chat.messages.map((item)=>(item.role==="user"?"You":"C.A.L.V.I.S.")+"\n"+item.text).join("\n\n---\n\n");
