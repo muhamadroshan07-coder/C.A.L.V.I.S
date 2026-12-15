@@ -292,7 +292,9 @@ class Handler(BaseHTTPRequestHandler):
         if not self._origin_allowed():
             self._send(403, {"error": "Origin not allowed."})
             return
-        self._send(204, {})
+        self.send_response(204)
+        self._cors()
+        self.end_headers()
 
     def do_GET(self) -> None:
         if not self._origin_allowed():
