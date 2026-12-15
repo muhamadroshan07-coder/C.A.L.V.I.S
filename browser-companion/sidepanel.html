@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C.A.L.V.I.S. Browser Companion</title>
+<link rel="stylesheet" href="sidepanel.css">
+<script src="sidepanel.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="logo">C</div>
+    <div><b>C.A.L.V.I.S.</b><small>BROWSER COMPANION</small></div>
+    <span class="pill">LOCAL TAB ACCESS</span>
+  </header>
+  <main>
+    <section class="intro">
+      <div class="eyebrow">YOUR BROWSER, WITH CONTEXT</div>
+      <h1>Bring this page<br><span>into your workspace.</span></h1>
+      <p>Read the page you choose, then review its content in C.A.L.V.I.S. before sending it to the AI.</p>
+    </section>
+    <section class="page-card">
+      <div class="card-top"><span class="dot"></span><b>Current tab</b><span id="pageState">Not read yet</span></div>
+      <div id="pageTitle" class="page-title">No page selected</div>
+      <div id="pageUrl" class="page-url">Click “Read this tab” to inspect the active page.</div>
+      <div class="preview" id="preview">Page text and visible YouTube transcript text will appear here.</div>
+      <button id="readPage" class="secondary">↻ Read this tab</button>
+    </section>
+    <label for="mode">Workspace mode</label>
+    <select id="mode">
+      <option value="assistant">Assistant</option>
+      <option value="study">Study</option>
+      <option value="research">Research</option>
+      <option value="coding">Coding</option>
+    </select>
+    <label for="prompt">What should C.A.L.V.I.S. do with this page?</label>
+    <textarea id="prompt" rows="4">Summarize this page, explain its important points, and identify anything uncertain. For a video, use the transcript when it is available.</textarea>
+    <button id="sendContext" class="primary" disabled>Open in C.A.L.V.I.S. →</button>
+    <p class="privacy">Nothing is read until you click “Read this tab”. The extension requests temporary access to the active tab only. Review the imported text before sending it. Avoid private pages, account settings, passwords and sensitive documents.</p>
+    <p class="foot">Conversation history stays in your C.A.L.V.I.S. browser workspace.</p>
+  </main>
+  <div id="toast" role="status"></div>
+</body>
+</html>
